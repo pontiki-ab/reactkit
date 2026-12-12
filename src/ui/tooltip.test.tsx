@@ -16,4 +16,22 @@ describe('Tooltip', () => {
     const content = document.querySelector('[data-slot="tooltip-content"]');
     expect(content?.className).toContain('max-w-xs');
   });
+
+  it('stacks two lines and keeps muted text readable', () => {
+    render(
+      <TooltipProvider>
+        <Tooltip open>
+          <TooltipTrigger>Info</TooltipTrigger>
+          <TooltipContent>
+            <p>List rate</p>
+            <p className="text-muted-foreground">The rate before any discount.</p>
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>,
+    );
+    const content = document.querySelector('[data-slot="tooltip-content"]');
+    expect(content?.className).toContain('block');
+    expect(content?.className).not.toContain('flex');
+    expect(content?.className).toContain('[--muted-foreground:');
+  });
 });
