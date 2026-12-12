@@ -11,37 +11,38 @@ npm install @yama6a/reactkit
 - ESM only. Each module has its own import path, such as `@yama6a/reactkit/config/eslint`. The package has no root import.
 - React 19 and Tailwind 4. The theme and the `ui` modules need both.
 
-| Import                                       | What it holds                                                                                                               |
-| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `@yama6a/reactkit/config/eslint`             | `base` for a Vite app, `next()` for a Next.js app, `featureBoundaries` for the import rules between feature folders         |
-| `@yama6a/reactkit/config/prettier`           | the Prettier config of every yama6a frontend                                                                                |
-| `@yama6a/reactkit/config/tsconfig/vite.json` | the compiler options of a Vite app                                                                                          |
-| `@yama6a/reactkit/config/tsconfig/next.json` | the compiler options of a Next.js app                                                                                       |
-| `@yama6a/reactkit/theme.css`                 | the Tailwind theme: token mapping, status tones, hover tokens, `.dark` variant, base layer                                  |
-| `@yama6a/reactkit/locale`                    | `LocaleProvider` and `useKitText()`, the English, German and Swedish texts of the reactkit components                       |
-| `@yama6a/reactkit/ui/<name>`                 | one shadcn primitive per file, such as `ui/button` or `ui/dialog`                                                           |
-| `@yama6a/reactkit/ui/cn`                     | `cn()`, which joins class names with clsx and resolves Tailwind conflicts with tailwind-merge                               |
-| `@yama6a/reactkit/components/<name>`         | one house component per file, such as `components/page-header` or `components/data-table`                                   |
-| `@yama6a/reactkit/format`                    | numbers, percent, currency, file sizes, durations, dates and relative time in the language of a locale                      |
-| `@yama6a/reactkit/hooks`                     | `useLoad`, `useLoadMore`, `useAction`, `usePolling`, `usePageTitle` and the media query hooks                               |
-| `@yama6a/reactkit/hooks/url-params`          | `useUrlParam` and `useChoiceParam`, which keep a filter in the address with react-router                                    |
-| `@yama6a/reactkit/api`                       | `createClient`, the browser client of an app API, plus `ApiError`, `apiPath`, `withQuery` and `saveFile`                    |
-| `@yama6a/reactkit/api/server`                | `createServerClient`, the client of a Next.js server render, plus `ApiError`, `apiPath` and `withQuery`                     |
-| `@yama6a/reactkit/api/mock`                  | `isMockMode` and `findFixture` for the mock mode of a data site                                                             |
-| `@yama6a/reactkit/auth`                      | `LoginPage`, `RequireToken`, `useSignOut`, `createSession` and the return path of the Google sign-in                        |
-| `@yama6a/reactkit/shell`                     | `AppShell`, `SidebarNav`, `TopBar`, `UserMenu`, `SignOutRow`, `ThemeMenu`, `NotFoundPage`, `ErrorBoundary`                  |
-| `@yama6a/reactkit/markdown`                  | `MarkdownView`, a React component for Markdown that a person or a model wrote                                               |
-| `@yama6a/reactkit/markdown/server`           | `renderMarkdown`, which turns an article body into sanitized HTML on the server                                             |
-| `@yama6a/reactkit/seo`                       | `createSeo` for the page metadata and sitemap, `robots`, the JSON-LD builders, `JsonLd` and `rssFeed`                       |
-| `@yama6a/reactkit/csp`                       | `securityHeaders` and `contentSecurityPolicy`, for `headers()` in `next.config.ts`                                          |
-| `@yama6a/reactkit/analytics`                 | `Umami`, which loads the Umami tracker, and `trackEvent`                                                                    |
-| `@yama6a/reactkit/turnstile`                 | `TurnstileField`, `useTurnstileToken` and `formFailure`, the Cloudflare Turnstile check of a form                           |
-| `@yama6a/reactkit/legal`                     | `LegalPage`, `legalMetadata`, `ObfuscatedEmail` and `PostalAddress`                                                         |
-| `@yama6a/reactkit/sitelayout`                | `SiteHeader`, `SiteFooter`, `PageBreadcrumb`, `PageShell`, `HydrationMarker`, `SiteNotFound` and `SiteError` of a data site |
-| `@yama6a/reactkit/testing`                   | `setupDom` for the vitest setup file, the fetch, XHR, IntersectionObserver and download stubs                               |
-| `@yama6a/reactkit/testing/router`            | `renderAt`, `renderRoutes` and `Address`, which render a page inside a router                                               |
-| `@yama6a/reactkit/testing/playwright`        | the Playwright `test` of a site, `jsonLd`, `jsonLdTypes` and `fakeTurnstile`                                                |
-| `@yama6a/reactkit/mocks`                     | the msw responders and `startMocks`, for the mock mode of a single-page app                                                 |
+| Import                                       | What it holds                                                                                                                |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `@yama6a/reactkit/config/eslint`             | `base` for a Vite app, `next()` for a Next.js app, `featureBoundaries` for the import rules between feature folders          |
+| `@yama6a/reactkit/config/prettier`           | the Prettier config of every yama6a frontend                                                                                 |
+| `@yama6a/reactkit/config/tsconfig/vite.json` | the compiler options of a Vite app                                                                                           |
+| `@yama6a/reactkit/config/tsconfig/next.json` | the compiler options of a Next.js app                                                                                        |
+| `@yama6a/reactkit/theme.css`                 | the Tailwind theme: token mapping, status tones, hover tokens, `.dark` variant, base layer                                   |
+| `@yama6a/reactkit/locale`                    | `LocaleProvider` and `useKitText()`, the English, German and Swedish texts of the reactkit components                        |
+| `@yama6a/reactkit/ui/<name>`                 | one shadcn primitive per file, such as `ui/button` or `ui/dialog`                                                            |
+| `@yama6a/reactkit/ui/cn`                     | `cn()`, which joins class names with clsx and resolves Tailwind conflicts with tailwind-merge                                |
+| `@yama6a/reactkit/components/<name>`         | one house component per file, such as `components/page-header` or `components/data-table`                                    |
+| `@yama6a/reactkit/format`                    | numbers, percent, currency, file sizes, durations, dates and relative time in the language of a locale                       |
+| `@yama6a/reactkit/hooks`                     | `useLoad`, `useLoadMore`, `useAction`, `usePolling`, `usePageTitle` and the media query hooks                                |
+| `@yama6a/reactkit/hooks/url-params`          | `useChoiceParam`, `readChoice` and `withParam`, which keep a filter in the address with react-router                         |
+| `@yama6a/reactkit/api`                       | `ApiError`, `Problem`, `explain`, `apiPath`, `withQuery`, `saveFile` and `createTokenStore`, for the browser and the server  |
+| `@yama6a/reactkit/api/client`                | `createClient`, the browser client of an app API. It shows a sonner toast on each failure                                    |
+| `@yama6a/reactkit/api/server`                | `createServerClient`, the client of a Next.js server render                                                                  |
+| `@yama6a/reactkit/api/mock`                  | `isMockMode` and `findFixture` for the mock mode of a data site                                                              |
+| `@yama6a/reactkit/auth`                      | `LoginPage`, `RequireToken`, `useSignOut` and `createSession` of the Google sign-in                                          |
+| `@yama6a/reactkit/shell`                     | `AppShell`, `SidebarNav`, `TopBar`, `UserMenu`, `SignOutRow`, `ThemeMenu`, `NotFoundPage`, `ErrorBoundary`                   |
+| `@yama6a/reactkit/markdown`                  | `MarkdownView` for Markdown that a person or a model wrote, and `articleBodyClass` for an article body                       |
+| `@yama6a/reactkit/markdown/server`           | `renderMarkdown`, which turns an article body into sanitized HTML on the server                                              |
+| `@yama6a/reactkit/seo`                       | `createSeo` for the page metadata and sitemap, `robots`, the JSON-LD builders, `JsonLd` and `rssFeed`                        |
+| `@yama6a/reactkit/csp`                       | `securityHeaders` and `contentSecurityPolicy`, for `headers()` in `next.config.ts`                                           |
+| `@yama6a/reactkit/analytics`                 | `Umami`, which loads the Umami tracker, and `trackEvent`                                                                     |
+| `@yama6a/reactkit/turnstile`                 | `TurnstileField`, `useTurnstileToken` and `formFailure`, the Cloudflare Turnstile check of a form                            |
+| `@yama6a/reactkit/legal`                     | `LegalPage`, `legalMetadata`, `ObfuscatedEmail` and `PostalAddress`                                                          |
+| `@yama6a/reactkit/sitelayout`                | `SiteHeader`, `SiteFooter`, `PageBreadcrumb`, `PageShell`, `SiteNotFound`, `SiteError` and the language links of a data site |
+| `@yama6a/reactkit/testing`                   | `setupDom` for the vitest setup file, the fetch, XHR, IntersectionObserver and download stubs                                |
+| `@yama6a/reactkit/testing/router`            | `renderAt`, `renderRoutes` and `Address`, which render a page inside a router                                                |
+| `@yama6a/reactkit/testing/playwright`        | the Playwright `test` of a site, `jsonLd`, `jsonLdTypes` and `fakeTurnstile`                                                 |
+| `@yama6a/reactkit/mocks`                     | the msw responders and `startMocks`, for the mock mode of a single-page app                                                  |
 
 ## config
 
@@ -96,6 +97,15 @@ export default defineConfig(next());
   ```
 
 - A pattern in `restrict` is an object with `group` or `regex`. ESLint refuses a mix of string and object patterns, and the feature rule is an object.
+- `shared: true` adds the rule for `src/shared/`: it imports no feature, no `mocks/` file outside a test, and no `app/` file. `restrict` goes into it too. An app whose shared code reads its API client in `app/` names those modules:
+
+  ```js
+  featureBoundaries(PAGES, {
+    root: 'src/pages',
+    appImports: ['api', 'config'],
+    shared: { appImports: ['api', 'config'] },
+  });
+  ```
 
 ### Prettier
 
@@ -243,14 +253,22 @@ import { DataTable } from '@yama6a/reactkit/components/data-table';
 | `action-icon`, `icon-button`                                                | `ACTION_ICONS`, `ActionIcon`, `ActionIconsProvider` and `IconButton`                                   |
 | `status`                                                                    | `TONES`, `status()`, `StatusBadge` and `StatusIcon`                                                    |
 | `relative-time`, `back-link`, `external-link`, `section-title`, `show-more` | small page parts                                                                                       |
+| `search-input`, `native-select`                                             | `SearchInput`, a search field with the search icon, and `NativeSelect`, the select of the browser      |
+| `detail-list`                                                               | `DetailList`, label and value pairs, side by side from 640 px                                          |
+| `delete-button`                                                             | `DeleteButton`, which asks, deletes and shows the success toast                                        |
+| `route-id`                                                                  | `RouteId`, which keys a page by the `:id` of its route                                                 |
 | `class-names`                                                               | `inputClass`, `cardClass`, `rowClass`, `cellClass`, `linkClass`, `linkButtonClass`                     |
 
-- Install the peers the app imports: `radix-ui` and `lucide-react` for most modules, `react-router-dom` for `back-link` and `icon-button`, `zod` for `form-rules`.
+- Install the peers the app imports: `radix-ui` and `lucide-react` for most modules, `react-router-dom` for `back-link`, `icon-button`, `delete-button` and `route-id`, `sonner` for `delete-button`, `zod` for `form-rules`.
 - `IconButton`, `StatusBadge` with a `hint` and `StatusIcon` show a tooltip. They need one `TooltipProvider` around the app.
 - Status lists stay in the app. Build each entry with `status(label, tone, icon?, spin?)`. Without an icon the entry takes the icon of its tone.
 - `PageHeader` sets the tab title to `<title> - <app name>`. Wrap the app once in `<PageTitleProvider appName="Admin">`. Without it the tab title stays as it is.
 - `LoadFailed` and `PageSkeleton` say what to do in the language of `locale`. The API client shows the reason in a toast already.
 - `ExternalLink` opens a new tab and ends with the external-link icon.
+- Below 768 px, `PageHeader` shows an action whose first element is an svg as its icon alone, with up to 2 actions. A link with a trailing icon, such as `ExternalLink`, keeps its text.
+- `DeleteButton` takes `what` in the language of the page, such as `rate window`. Its labels read "Delete rate window" and "Delete this rate window?", and the toast "Rate window deleted.". The words around `what` come from the `locale` table.
+- `RouteId` wraps a page with a form: `<RouteId>{(id) => <UserPage id={id} />}</RouteId>`. Opening another ID then starts the page with no data, so a form never saves into the old record.
+- `NativeSelect` takes `options` of `{ value, label }`, or the `option` elements as children.
 
 ### DataTable on a phone
 
@@ -260,6 +278,9 @@ Below 768 px each row becomes 2 lines:
 | ---- | ------------------------------------------------------------------------------------------ |
 | 1    | the first cell, the cell with `data-status`, and the last cell when it has no `data-label` |
 | 2    | every other cell in small text. A cell with `data-label="Kind"` shows `Kind: value`        |
+
+- The first cell wraps at any character, so a long name or email address shows whole.
+- On line 2, a border separates each cell from the cell before it. So "Anna Schmidt" and "anna@example.de" never read as one string.
 
 ```tsx
 <tr className={rowClass}>
@@ -281,7 +302,7 @@ Below 768 px each row becomes 2 lines:
 
 ### Action icons
 
-`ACTION_ICONS` maps `create`, `edit`, `delete`, `save`, `cancel`, `refresh`, `download`, `upload`, `open` and `back` to a lucide icon. An app adds its own actions in one file:
+`ACTION_ICONS` maps `create`, `edit`, `delete`, `save`, `cancel`, `refresh`, `download`, `upload`, `open`, `back`, `search`, `copy`, `send`, `reset`, `filter` and `apply` to a lucide icon. An app adds its own actions in one file:
 
 ```tsx
 // src/shared/actionIcons.ts
@@ -309,15 +330,17 @@ import { formatCurrency, formatPercent } from '@yama6a/reactkit/format';
 
 formatPercent('sv', 2.6, { minimumFractionDigits: 2, maximumFractionDigits: 4 }); // 2,60 %
 formatCurrency('sv', 1150000, 'SEK', { maximumFractionDigits: 0 }); // 1 150 000 kr
+formatCurrency('en', 1150000, 'SEK', { maximumFractionDigits: 0, symbolAfter: true }); // 1,150,000 kr
 ```
 
 - Every function takes the locale first: `'en'`, `'de'` or `'sv'`. They map to `en-GB`, `de-DE` and `sv-SE`.
 - Each function joins a number and its unit with a no-break space, so `2,5 %` never wraps on a phone. A test that compares the string writes the no-break space as the escape `\u00a0`.
 - A Testing Library query such as `getByText` turns every run of whitespace into one plain space, the no-break space too. So a test writes `getByText('2 kB')` with a plain space.
 - `formatPercent` takes a value in percent: 2.5 shows as 2.5 %, not 250 %.
-- `formatCurrency` takes an ISO 4217 code. Intl places the symbol, so SEK shows as `1 150 000 kr` in Swedish and `kr 1,150,000` in English.
+- `formatCurrency` takes an ISO 4217 code. Intl places the symbol, so SEK shows as `1 150 000 kr` in Swedish and `kr 1,150,000` in English. `symbolAfter: true` puts the symbol after the number in every language.
 - `formatDay` and `formatShortDay` take a bare day such as `2026-12-09` and keep that day in every time zone.
-- `formatTime` and `formatClock` use the time zone of the browser. `formatDate` takes a time zone, because a server render runs in UTC: pass `Europe/Stockholm` for Swedish readers.
+- `formatTime`, `formatClock` and `formatDate` take a time zone last. Without it they use the time zone of the browser. A server render runs in UTC, so pass `Europe/Stockholm` for Swedish readers.
+- `formatTime` writes `-` for `null` or `undefined`, such as a sign-in that never happened.
 - `formatRelative(locale, iso, now)` names the largest whole unit, such as "3 hours ago". Under 45 seconds it says "just now" from the `locale` table.
 - No module has `"use client"`, so a server component calls them.
 - Domain formats stay in the app, such as a rate range or an interest rate with 2 to 4 decimals.
@@ -328,21 +351,24 @@ formatCurrency('sv', 1150000, 'SEK', { maximumFractionDigits: 0 }); // 1 150 000
 import { useLoad, usePolling } from '@yama6a/reactkit/hooks';
 
 const loaded = useLoad(() => api.getRun(id), [id]);
-usePolling(() => void loaded.reload(), 3000, loaded.data?.running ?? false);
+usePolling(() => void loaded.refresh(), 3000, loaded.data?.running ?? false);
 ```
 
 | Hook                                     | What it does                                                                                                   |
 | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | `useLoad(load, deps)`                    | runs `load` on mount and on each change of `deps`. It drops an answer that a newer load replaced               |
+| `refresh()` of `useLoad`                 | loads again in the background. A failure keeps the last data, so one failed poll does not blank the page       |
 | `useLoadMore(load, deps, keyOf)`         | `useLoad` for a list of pages of `{ items, total }`. `more()` appends the next page and drops repeated rows    |
 | `useAction()`                            | `run(work, onDone)` with a `busy` flag. It drops a failure of `work`, because the API client already showed it |
 | `usePolling(poll, intervalMs, active)`   | calls `poll` every `intervalMs` while `active` and the tab is visible. Returns the time of the latest tick     |
 | `usePageTitle(page, appName)`            | sets the tab title to `page - appName`, and back to `appName` on unmount. `null` leaves the title alone        |
 | `useIsMobile()`                          | true below 768 px, where the sidebar turns into a sheet                                                        |
-| `useBelowWidth(px)`, `useIsTouch()`      | true below a width, true for a coarse pointer such as a finger. Both are false in a server render              |
-| `useUrlParam(key)`                       | a free text in the address, such as a search field. From `hooks/url-params`                                    |
+| `useIsTouch()`                           | true for a coarse pointer such as a finger. False in a server render                                           |
 | `useChoiceParam(key, allowed, fallback)` | one value of a list in the address. A value outside the list reads as `fallback`. From `hooks/url-params`      |
+| `readChoice(params, key, allowed)`       | the value of `key` when the list allows it, else `undefined`. From `hooks/url-params`                          |
+| `withParam(params, key, value)`          | a copy of `params` with `key` set, or removed for an empty value. From `hooks/url-params`                      |
 
+- `reload()` sets `loading` and drops the data on a failure. Call it after a change of the user. Call `refresh()` from `usePolling`.
 - `useLoad` and `useLoadMore` take a deps list. Set `'react-hooks/exhaustive-deps': ['warn', { additionalHooks: '^useLoad(More)?$' }]` in the app's ESLint config, so the lint rule checks each call site.
 - `hooks/url-params` imports `react-router-dom`, so a Next.js app never loads it. `auth` and `shell` need it too, and only single-page apps import them.
 
@@ -350,7 +376,7 @@ usePolling(() => void loaded.reload(), 3000, loaded.data?.running ?? false);
 
 ```ts
 // src/app/api.ts
-import { createClient } from '@yama6a/reactkit/api';
+import { createClient } from '@yama6a/reactkit/api/client';
 
 export const client = createClient({
   baseUrl: `${import.meta.env.VITE_API_BASE_URL}/api`,
@@ -365,6 +391,7 @@ export const client = createClient({
 
 - `auth: 'bearer'` sends `Authorization: Bearer` with the token in `localStorage` under `tokenKey`. A 401 clears the token, then calls `onUnauthorized`.
 - A bearer client is also the token store, a `TokenStore`: `getToken`, `setToken`, `clearToken` and `subscribe`. `auth` takes it as `tokens`.
+- `createTokenStore(key)` of `./api` is the token store alone, for an app whose generated client sends the calls.
 - `auth: 'cookie'` sends `credentials: 'include'`. The SSO gate refreshes the cookie on a page request, so a 401 reloads the page once per tab session. A second 401 calls `onUnauthorized`.
 - Every failure rejects with an `ApiError` that carries `status` and the RFC 9457 `problem`. Status 0 means no answer arrived.
 - A failure shows a sonner toast with the error text, unless the call passes `quiet: true`. The app renders one `Toaster` from `ui/sonner`.
@@ -374,7 +401,7 @@ export const client = createClient({
 - `upload` sends a `FormData` with XMLHttpRequest and reports progress through `onProgress`.
 - `authHeaders()` signs a fetch outside the client, such as a media request.
 - `apiPath<GetUserData>('/v1/users/{id}', { id })` fills the path marks. The generated `*Data` type of the operation makes a wrong path fail the typecheck.
-- `./api` imports `sonner`. Install it in an app that imports `./api`.
+- `./api/client` imports `sonner`. Install it in an app that imports `./api/client`. `./api` imports neither `sonner` nor React, so a server component and a data site import `ApiError` and `apiPath` from it.
 
 ### Server client
 
@@ -390,7 +417,7 @@ export const api = createServerClient({ baseUrl: apiUrl, fixtures: FIXTURES });
 - React `cache` shares one `get` per path inside a render. The timeout signal turns off the fetch memoization of Next.js.
 - `baseUrl` is a function, because the API host differs between `next build`, the server and mock mode.
 - `revalidate` sets `next.revalidate` on each fetch. Without it the page's own `revalidate` decides. A lower value on a fetch lowers the interval of the whole route.
-- `./api/server` imports neither `sonner` nor `next`.
+- `./api/server` imports neither `sonner` nor `next`. `ApiError`, `apiPath` and `withQuery` come from `./api`.
 
 ### Mock mode
 
@@ -429,17 +456,17 @@ import { client } from './app/api';
 </Routes>;
 ```
 
-| Export                                           | What it does                                                                                                                                |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `LoginPage`                                      | the Google button in the language of the `LocaleProvider`. It stores the token that `signIn` returns, then opens the remembered page or `/` |
-| `RequireToken`                                   | renders its children or the route `Outlet` while a token is stored. Otherwise it remembers the page and opens `/login`                      |
-| `useSignOut(tokens, endSession)`                 | returns a function that calls `endSession`, clears the token, stops the Google auto sign-in and opens `/login`                              |
-| `createSession<T>()`                             | `{ SessionProvider, useSession }` for the app's own session type. `useSession` throws outside the provider                                  |
-| `rememberReturnPath(path)`, `takeReturnPath()`   | the page to open after sign-in, in sessionStorage. `/login` is never remembered                                                             |
-| `loadGoogle({ clientId, locale, onCredential })` | loads the Google Identity Services script once per page and sets up the popup sign-in. `LoginPage` calls it                                 |
+| Export                           | What it does                                                                                                                                |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `LoginPage`                      | the Google button in the language of the `LocaleProvider`. It stores the token that `signIn` returns, then opens the remembered page or `/` |
+| `RequireToken`                   | renders its children or the route `Outlet` while a token is stored. Otherwise it remembers the page and opens `/login`                      |
+| `useSignOut(tokens, endSession)` | returns a function that calls `endSession`, clears the token, stops the Google auto sign-in and opens `/login`                              |
+| `createSession<T>()`             | `{ SessionProvider, useSession }` for the app's own session type. `useSession` throws outside the provider                                  |
 
 - The client clears the token on a 401 and tells its subscribers. So `RequireToken` opens `/login` on the next render, with no event of the app's own.
 - The routes `/login` and `/` are fixed. Every app has them.
+- `RequireToken` keeps the page it left in sessionStorage, and `LoginPage` opens it after the sign-in. It never keeps `/login`.
+- `LoginPage` loads the Google Identity Services script once per page. A test that fakes `window.google` shares one fake across its tests.
 - `RequireToken` sits outside the layout that loads the session, so the app asks for `/me` only with a token.
 - The CSP needs `https://accounts.google.com/gsi/client` in `script-src`, `https://accounts.google.com/gsi/style` in `style-src`, and `https://accounts.google.com/gsi/` in `frame-src` and `connect-src`.
 
@@ -511,12 +538,23 @@ export function Layout() {
 | `markdown`        | browser and server | `<MarkdownView source={report} />`, text that a person or a model wrote |
 | `markdown/server` | server only        | `renderMarkdown(source, options)`, an article body of a public site     |
 
+```tsx
+import { articleBodyClass } from '@yama6a/reactkit/markdown';
+import { renderMarkdown } from '@yama6a/reactkit/markdown/server';
+
+<div
+  className={articleBodyClass}
+  dangerouslySetInnerHTML={{ __html: renderMarkdown(article.body, { siteUrl }) }}
+/>;
+```
+
 - `MarkdownView` drops raw HTML. Only http and https links work, and each opens in a new tab. It renders GitHub tables and task lists.
 - `onLinkClick(href)` opens a link in place of the new tab. The link then has no `target="_blank"`. A Wails window cannot open a new tab, so a desktop app passes a function that opens the system browser. Only a client component can pass it.
 - `skipImages` drops each image with its alt text. Use it where the CSP blocks the image hosts, so no image shows broken.
 - `renderMarkdown` returns HTML for `dangerouslySetInnerHTML`. It shows raw HTML as text, and keeps only the tags of an article. A link keeps only an http, https, mailto or site-relative target. A `#` heading becomes an h2, because the page title is the h1.
 - `siteUrl` names the own site. A link to another host gets `rel="noopener noreferrer"`. The host with and without `www.` counts as the same.
 - No image renders unless `imageResolver(src, alt)` returns `{ src, width, height, className }` for it. bolan-fe resolves `![SEB](bank:seb)` to a bank logo this way.
+- `articleBodyClass` styles the headings, lists, quotes, tables and code that `renderMarkdown` writes. A table scrolls inside the article on a phone.
 - `markdown/server` pulls `marked` and `sanitize-html`. A Vite app imports only `markdown`, so its bundle holds neither.
 
 ## seo
@@ -589,6 +627,7 @@ import { JsonLd, newsArticle, organizationRef } from '@yama6a/reactkit/seo';
 | Builder                                           | Schema.org type                                             |
 | ------------------------------------------------- | ----------------------------------------------------------- |
 | `organization`, `webSite`                         | `Organization`, `WebSite` with an optional search           |
+| `webPage`                                         | `WebPage`, part of the `WebSite` and published by the brand |
 | `breadcrumbList`                                  | `BreadcrumbList`, numbered from 1                           |
 | `newsArticle`, `qaPage`, `faqPage`                | `NewsArticle`, `QAPage`, `FAQPage`                          |
 | `definedTermSet`, `course`, `learningResource`    | `DefinedTermSet`, `Course`, `LearningResource`              |
@@ -599,6 +638,7 @@ import { JsonLd, newsArticle, organizationRef } from '@yama6a/reactkit/seo';
 - Each builder takes `inLanguage`, a BCP 47 tag such as `sv-SE`.
 - A field the builder does not know goes onto its result: `{ ...organization(input), areaServed: { '@type': 'Country', name: 'SE' } }`.
 - Domain types, such as `DepositAccount`, stay in the app. `JsonLd` renders any object.
+- `webPage` takes `siteUrl`, so its `@id` is `<url>#webpage` and it points at the `WebSite` and the `Organization`. `about` names its subject, such as `{ '@type': 'FinancialProduct', name: 'Bolån' }`. `mainEntity` points at a block with an `@id`.
 - `webSite` takes `searchUrl` with `{search_term_string}` where the query goes, such as `https://www.example.se/sv/ordlista?q={search_term_string}`.
 
 ## csp
@@ -775,6 +815,7 @@ export function Header() {
 | `SiteFooter({ locale, Link, brandMark, brandName, tagline, columns, children? })`                  | the brand link, the tagline, `children` below it, 1 to 4 link `columns` of `{ title, links }`, and the line "Copyright 2026 Sparfyren"             |
 | `PageBreadcrumb({ locale, crumbs, Link, pageUrl })`                                                | the breadcrumb from the home page over each `{ name, href }` of `crumbs`, and the same trail as `BreadcrumbList` JSON-LD                           |
 | `PageShell({ breadcrumb?, children })`                                                             | the width and padding of a page below the header, with the breadcrumb on top                                                                       |
+| `LanguageLinksProvider`, `PageLanguages({ links })`                                                | the language links of a page whose slug differs per language. `SiteHeader` shows them in place of `languages`                                      |
 | `HydrationMarker`                                                                                  | a `display: contents` wrapper that sets `data-hydrated="true"` once React has hydrated. The Playwright `test` of `testing/playwright` waits for it |
 | `SiteNotFound({ Link, links? })`                                                                   | the 404 page: a link home, a back button, and `links` of `{ href, label }` such as the most visited pages                                          |
 | `SiteError({ error, reset })`                                                                      | the error page of a route segment. It logs the error, and Try again renders the server part and the client part again                              |
@@ -787,6 +828,7 @@ export function Header() {
 - A group of the menu is a disclosure button. Its links stay in the HTML while it is closed, so a crawler sees every page of the menu. Escape, a click outside and a focus outside close it.
 - The drawer shows each group as a headed list, and closes when the window grows past `menuBreakpoint`.
 - The test IDs are `header-nav`, `nav-item-<id>`, `nav-dropdown-<id>` and `mobile-nav-<id>`.
+- `LanguageLinksProvider` sits around the header and the page in the layout. A news article renders `<PageLanguages links={...} />` with its slug in each language. The links take effect after hydration, so the page also answers the slug of the other language.
 - `languages` lists the current page in each language, as `{ locale, href }`. Each is a plain link with `hrefLang`, so a switch loads the whole page in the other language.
 - `SiteFooter`, `PageBreadcrumb` and `PageShell` have no `"use client"`, so a server component renders them. That is why `SiteFooter` and `PageBreadcrumb` take `locale`.
 - `PageBreadcrumb` takes `pageUrl` of `createSeo` from `seo` as it is. A site that types its hrefs from next-intl's `getPathname` passes crumbs of that type.
@@ -807,14 +849,14 @@ setupDom({ tokenKey: 'shop.sessionToken', actionIcons: APP_ACTION_ICONS });
 
 `setupDom` does this for every test file:
 
-| When        | What                                                                                                        |
-| ----------- | ----------------------------------------------------------------------------------------------------------- |
-| once        | brings `localStorage` and `sessionStorage` onto `globalThis`, which vitest 5 leaves undefined under jsdom   |
-| once        | stubs `matchMedia`, `ResizeObserver`, `scrollIntoView` and the pointer capture methods, which jsdom lacks   |
-| before all  | adds `actionIcons` to `ACTION_ICONS`, when given. `ActionIcon` outside a provider then shows them           |
-| before each | stores `test-token` under `tokenKey`, when given                                                            |
-| before each | answers every `fetch` with a 404 problem, so no test calls the network. A test that stubs fetch replaces it |
-| after each  | unmounts the testing-library render, resets `FakeXhr`, clears both storages and turns off fake timers       |
+| When        | What                                                                                                               |
+| ----------- | ------------------------------------------------------------------------------------------------------------------ |
+| once        | brings `localStorage` and `sessionStorage` onto `globalThis`, which vitest 5 leaves undefined under jsdom          |
+| once        | stubs `matchMedia`, `ResizeObserver`, `scrollIntoView`, the pointer capture methods and object URLs, where missing |
+| before all  | adds `actionIcons` to `ACTION_ICONS`, when given. `ActionIcon` outside a provider then shows them                  |
+| before each | stores `test-token` under `tokenKey`, when given                                                                   |
+| before each | answers every `fetch` with a 404 problem, so no test calls the network. A test that stubs fetch replaces it        |
+| after each  | unmounts the testing-library render, resets `FakeXhr`, clears both storages and turns off fake timers              |
 
 | Helper                                                          | What it does                                                                                  |
 | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
@@ -828,8 +870,12 @@ setupDom({ tokenKey: 'shop.sessionToken', actionIcons: APP_ACTION_ICONS });
 | `stubDownloads()`                                               | returns the list of files that `saveFile` saved                                               |
 | `renderAt(ui, { at })`, `renderRoutes(path, routes)`, `Address` | from `testing/router`: a page inside a router and a tooltip provider, and the current address |
 
+- `setupDom` does nothing in a test file with `@vitest-environment node`, which has no window.
 - A route key of `mockRoutes` and the path of `requestsTo` leave out a leading `/api`, so they read as the paths in the spec: `GET /v1/users` matches `https://api.example.com/api/v1/users`.
 - A request without a method reports `GET`, as fetch sends it.
+- The helpers also read a `Request`, which a generated client passes to fetch. Its header names are then in lower case. Its body shows when `mockFetch` or `mockRoutes` answered the call.
+- A relative URL resolves against `location.origin`, as in the browser.
+- A test that mocks `sonner`, such as `vi.mock('sonner')`, needs `server.deps.inline: ['@yama6a/reactkit']` under `test` in the vitest config. vitest loads a package in `node_modules` with Node and does not mock its imports. Inlined, the reactkit client and `DeleteButton` get the mock.
 - `sentRequest`, `sentRequests` and `requestsTo` take the type of the body, such as `sentRequest<{ id: string }>(fetchMock).body.id`. They do not check it.
 - Install `vitest` and `@testing-library/react`. `testing/router` also needs `react-router-dom`.
 
@@ -933,3 +979,24 @@ A breaking change ships like this:
   ```
 
 - Close any reactkit major PR that Renovate opens in an app, and merge the prepared PR instead.
+
+### 2.0.0
+
+Each removed or moved export, and what replaces it:
+
+| 1.x                                                                 | 2.0.0                                                                   |
+| ------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `createClient` and its types from `@yama6a/reactkit/api`            | the same names from `@yama6a/reactkit/api/client`                       |
+| `ApiError`, `Problem`, `apiPath`, `withQuery` from `.../api/server` | the same names from `@yama6a/reactkit/api`                              |
+| `TokenStore` from `@yama6a/reactkit/auth`                           | `TokenStore` from `@yama6a/reactkit/api`                                |
+| `useUrlParam` from `@yama6a/reactkit/hooks/url-params`              | none. No app called it. `useSearchParams` of react-router does the same |
+| `useBelowWidth` from `@yama6a/reactkit/hooks`                       | none. `useIsMobile` covers the width of a phone                         |
+| `loadGoogle`, `GoogleIdentity`, `GoogleOptions` from `.../auth`     | none. `LoginPage` loads Google itself                                   |
+| `rememberReturnPath`, `takeReturnPath` from `@yama6a/reactkit/auth` | none. `RequireToken` and `LoginPage` keep the return path themselves    |
+
+Changes an app sees only at run time:
+
+- `PageHeader` shrinks an action to its icon on a phone only when its first element is an svg. An app that wrapped an `ExternalLink` in a `span` to keep its text drops the `span`.
+- `ExternalLink` wraps its text in a `span`. A test that reads the `href` from `getByText` reads it from `getByRole('link')`.
+- `DataTable` on a phone wraps the first cell in place of cutting it off, and separates the cells of line 2 with a border.
+- `featureBoundaries` writes "no app/ file" in its message when `appImports` is `[]`.
