@@ -310,7 +310,8 @@ formatCurrency('sv', 1150000, 'SEK', { maximumFractionDigits: 0 }); // 1 150 000
 ```
 
 - Every function takes the locale first: `'en'`, `'de'` or `'sv'`. They map to `en-GB`, `de-DE` and `sv-SE`.
-- Each function joins a number and its unit with a no-break space, so `2,5 %` never wraps on a phone. A test writes the no-break space as the escape `\u00a0`.
+- Each function joins a number and its unit with a no-break space, so `2,5 %` never wraps on a phone. A test that compares the string writes the no-break space as the escape `\u00a0`.
+- A Testing Library query such as `getByText` turns every run of whitespace into one plain space, the no-break space too. So a test writes `getByText('2 kB')` with a plain space.
 - `formatPercent` takes a value in percent: 2.5 shows as 2.5 %, not 250 %.
 - `formatCurrency` takes an ISO 4217 code. Intl places the symbol, so SEK shows as `1 150 000 kr` in Swedish and `kr 1,150,000` in English.
 - `formatDay` and `formatShortDay` take a bare day such as `2026-12-09` and keep that day in every time zone.
@@ -748,17 +749,25 @@ setupDom({ tokenKey: 'shop.sessionToken', actionIcons: APP_ACTION_ICONS });
 The msw responders for the handlers of a mock API, and the start of the mock mode:
 
 ```ts
+// src/mocks/start.ts
+import { startMocks } from '@yama6a/reactkit/mocks';
+import { network } from 'virtual:msw';
+import { client } from '../app/api';
+import { handlers } from './handlers';
+
+export function startMockApi(): Promise<void> {
+  return startMocks({ network, handlers, tokens: client, keepPaths: ['/login'] });
+}
+
 // src/main.tsx
 if (import.meta.env.VITE_MOCK === '1') {
-  const { network } = await import('virtual:msw');
-  const { startMocks } = await import('@yama6a/reactkit/mocks');
-  const { handlers } = await import('./mocks/handlers');
-  const { client } = await import('./app/api');
-  await startMocks({ network, handlers, tokens: client, keepPaths: ['/login'] });
+  const { startMockApi } = await import('./mocks/start');
+  await startMockApi();
 }
 ```
 
 - The app passes `network` from `virtual:msw`, because only the `msw/vite` plugin in the app resolves that module.
+- Only `src/mocks/start.ts` imports `virtual:msw`. Vite resolves every import of `main.tsx`, a dynamic one too. A plain `npm run dev` has no msw plugin, so an import of `virtual:msw` in `main.tsx` fails it.
 - `startMocks` stores `mock-token` in `tokens`, the bearer client of the app, when no token is stored. So a mock run skips the sign-in. On a path in `keepPaths` it stores none. A cookie app passes no `tokens`.
 - `problem(status, detail, code?)` answers an RFC 9457 problem with the title of the status. `notFound()` and `conflict(detail, code?)` are short forms.
 - `page(items, url)` answers the page that `offset` and `limit` ask for, with `total`. `limit` defaults to 50. `listAll(items)` answers every item in the same shape.
