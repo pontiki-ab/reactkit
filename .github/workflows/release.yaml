@@ -1,0 +1,21 @@
+# Publishes @yama6a/reactkit on every merge to main that carries major, minor or patch.
+# npmjs.com trusts this file name for trusted publishing, so keep it release.yaml.
+name: release
+
+on:
+  push:
+    branches: [main]
+
+# Serialised so two runs cannot publish the same version. A cancelled run here loses nothing:
+# the next one recomputes the bump from every PR merged since the last release.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write # create the tag and the GitHub release
+  id-token: write # npm trusted publishing
+
+jobs:
+  release:
+    uses: yama6a/gha/.github/workflows/npm-release.yaml@v2
