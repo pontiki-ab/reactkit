@@ -61,7 +61,9 @@ export default defineConfig(next());
 - `base` lints `**/*.{ts,tsx}` with the JS, typescript-eslint and react-hooks recommended rules. It ignores `dist` and `src/generated`. An unused name that starts with `_` is allowed.
 - `next()` holds the Next.js core-web-vitals and TypeScript rules. It ignores `.next`, `out`, `build`, `next-env.d.ts` and the Playwright output.
 - Both end with `eslint-config-prettier`. An app config after them must not turn a formatting rule back on.
-- `featureBoundaries(features, { root, appImports })` gives each folder `<root>/<feature>/` one `no-restricted-imports` rule. A feature then imports no other feature, no `mocks/` file, and from `app/` only the modules in `appImports`. `root` defaults to `src`, `appImports` to `['session']`.
+- `featureBoundaries(features, { root, appImports, allow })` gives each folder `<root>/<feature>/` a `no-restricted-imports` rule. A feature then imports no other feature, no `mocks/` file, and from `app/` only the modules in `appImports`. `root` defaults to `src`, `appImports` to `['session']`.
+- `allow` names the features that a feature may import. With `{ home: ['rates', 'finder'] }`, `src/home/` may import `src/rates/` and `src/finder/`. Every other feature still may not.
+- A test file, `*.test.ts` or `*.test.tsx`, may import from `mocks/`, such as a fixture. The other rules hold for it.
 - Feature folders under `src/pages/`, where a page may import `app/api` and `app/config`:
 
   ```js

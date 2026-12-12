@@ -53,29 +53,44 @@ export function next(): Linter.Config[] {
 export interface FeatureBoundaryOptions {
   root?: string;
   appImports?: string[];
+  allow?: Record<string, string[]>;
+}
+
+const TEST_FILES = ['**/*.test.ts', '**/*.test.tsx'];
+
+function importRule(forbidden: string[], appImports: string[]): Linter.RulesRecord {
+  const folders = forbidden.length > 0 ? [`(^|/)(${forbidden.join('|')})/`] : [];
+  const app = `(^|/)app/(?!(${appImports.join('|')})(/|$))`;
+  return {
+    'no-restricted-imports': [
+      'error',
+      {
+        patterns: [
+          {
+            regex: [...folders, app].join('|'),
+            message: `A feature imports only the features it may use, no mocks/ file outside a test, and from app/ only ${appImports.join(', ')}.`,
+          },
+        ],
+      },
+    ],
+  };
 }
 
 export function featureBoundaries(
   features: string[],
-  { root = 'src', appImports = ['session'] }: FeatureBoundaryOptions = {},
+  { root = 'src', appImports = ['session'], allow = {} }: FeatureBoundaryOptions = {},
 ): Linter.Config[] {
-  return features.map((feature) => {
-    const forbidden = ['mocks', ...features.filter((f) => f !== feature)];
-    return {
-      files: [`${root}/${feature}/**`],
-      rules: {
-        'no-restricted-imports': [
-          'error',
-          {
-            patterns: [
-              {
-                regex: `(^|/)(${forbidden.join('|')})/|(^|/)app/(?!(${appImports.join('|')})(/|$))`,
-                message: `A feature imports no other feature, no mocks/ file, and from app/ only ${appImports.join(', ')}.`,
-              },
-            ],
-          },
-        ],
+  return features.flatMap((feature) => {
+    const dir = `${root}/${feature}`;
+    const others = features.filter((f) => f !== feature && !allow[feature]?.includes(f));
+    return [
+      {
+        files: [`${dir}/**`],
+        ignores: TEST_FILES,
+        rules: importRule(['mocks', ...others], appImports),
       },
-    };
+      // A test may read the fixtures in mocks/.
+      { files: TEST_FILES.map((test) => `${dir}/${test}`), rules: importRule(others, appImports) },
+    ];
   });
 }
