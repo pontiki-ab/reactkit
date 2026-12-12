@@ -13,7 +13,7 @@ import { Separator } from './separator.js';
 import { Skeleton } from './skeleton.js';
 import { Tooltip, TooltipContent, TooltipTrigger } from './tooltip.js';
 import { cn } from './cn.js';
-import { useIsMobile } from './use-mobile.js';
+import { useIsMobile } from '../hooks/use-media-query.js';
 
 const SIDEBAR_COOKIE_NAME = 'sidebar_state';
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;

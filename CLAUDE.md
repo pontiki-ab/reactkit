@@ -4,54 +4,57 @@ React code that the yama6a frontends share, published as the public npm package 
 
 ## Layout
 
-A module is one folder under `src/`, or one file such as `src/theme.css`, with one subpath export. A module that does not exist yet is planned.
+A module is one folder under `src/`, or one file such as `src/theme.css`, with one subpath export. The Exports section names when a folder gets a second entry. A module that does not exist yet is planned.
 
-| Module       | Holds                                                                                                             | Exists |
-| ------------ | ----------------------------------------------------------------------------------------------------------------- | ------ |
-| `config/`    | Tool configs that apps extend: eslint (`base`, `next`, `featureBoundaries`), prettier, tsconfig for Vite and Next | yes    |
-| `theme.css`  | Token contract, `@theme inline` mapping, status tones, hover tokens, `.dark` variant, base layer                  | yes    |
-| `locale`     | `LocaleProvider` and the `en`, `de`, `sv` tables for every string a reactkit component shows                      | yes    |
-| `ui`         | shadcn primitives used by 2 or more apps                                                                          | yes    |
-| `components` | House components built from `ui`                                                                                  | no     |
-| `format`     | Dates, numbers, relative time, percent and currency                                                               | no     |
-| `hooks`      | Shared React hooks                                                                                                | no     |
-| `api`        | RFC 9457 problems, `ApiError`, fetch clients, download helpers                                                    | no     |
-| `auth`       | Google Identity Services sign-in and token store                                                                  | no     |
-| `shell`      | App shell, sidebar, top bar, user and theme menus, error pages                                                    | no     |
-| `markdown`   | `MarkdownView` and server-side `renderMarkdown`                                                                   | no     |
-| `seo`        | Metadata helper, robots, sitemap, JSON-LD, RSS                                                                    | no     |
-| `csp`        | Security headers and CSP builder for `next.config.ts`                                                             | no     |
-| `analytics`  | Umami loader                                                                                                      | no     |
-| `turnstile`  | Cloudflare Turnstile field and hook                                                                               | no     |
-| `legal`      | Impressum and Datenschutz building blocks                                                                         | no     |
-| `sitelayout` | Public site header, footer, breadcrumb, language toggle, page shell                                               | no     |
-| `testing`    | vitest setup and stubs, Playwright helpers                                                                        | no     |
-| `mocks`      | msw responders                                                                                                    | no     |
-| `bin/`       | `reactkit-check-browsers`, `reactkit-check-translations`. Sits at the repo root, not in `src/`                    | no     |
+| Module       | Holds                                                                                                              | Exists |
+| ------------ | ------------------------------------------------------------------------------------------------------------------ | ------ |
+| `config/`    | Tool configs that apps extend: eslint (`base`, `next`, `featureBoundaries`), prettier, tsconfig for Vite and Next  | yes    |
+| `theme.css`  | Token contract, `@theme inline` mapping, status tones, hover tokens, `.dark` variant, base layer                   | yes    |
+| `locale`     | `LocaleProvider`, and in `texts.ts` the `en`, `de`, `sv` tables for every string reactkit shows                    | yes    |
+| `ui`         | shadcn primitives used by 2 or more apps                                                                           | yes    |
+| `components` | House components built from `ui`                                                                                   | no     |
+| `format`     | Dates, numbers, relative time, percent and currency                                                                | yes    |
+| `hooks`      | Shared React hooks. `url-params.ts` is its own entry, because it needs `react-router-dom`                          | yes    |
+| `api`        | RFC 9457 problems, `ApiError`, fetch clients, download helpers. `server.ts` and `mock.ts` are entries of their own | yes    |
+| `auth`       | Google Identity Services sign-in and token store                                                                   | no     |
+| `shell`      | App shell, sidebar, top bar, user and theme menus, error pages                                                     | no     |
+| `markdown`   | `MarkdownView` and server-side `renderMarkdown` in `server.ts`, its own entry                                      | yes    |
+| `seo`        | Metadata helper, robots, sitemap, JSON-LD, RSS                                                                     | no     |
+| `csp`        | Security headers and CSP builder for `next.config.ts`                                                              | no     |
+| `analytics`  | Umami loader                                                                                                       | no     |
+| `turnstile`  | Cloudflare Turnstile field and hook                                                                                | no     |
+| `legal`      | Impressum and Datenschutz building blocks                                                                          | no     |
+| `sitelayout` | Public site header, footer, breadcrumb, language toggle, page shell                                                | no     |
+| `testing`    | vitest setup and stubs, Playwright helpers                                                                         | no     |
+| `mocks`      | msw responders                                                                                                     | no     |
+| `bin/`       | `reactkit-check-browsers`, `reactkit-check-translations`. Sits at the repo root, not in `src/`                     | no     |
 
 Other folders:
 
 | Path          | Holds                                                                                                                                                                                                                                                               |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `playground/` | Vite app that renders every `ui` and `components` export on one page. It imports reactkit from the packed package in its own `node_modules`, the way an app does. Not published                                                                                     |
+| `playground/` | Vite app that renders every `ui` and `components` export and `MarkdownView` on one page. It imports reactkit from the packed package in its own `node_modules`, the way an app does. Not published                                                                  |
 | `scripts/`    | build helpers. `copy-assets.mjs` copies the CSS and JSON files of `src/` to `dist/`. `install-playground.mjs` puts the packed package into `playground/node_modules`. `check-playground-css.mjs` fails the build when the playground CSS lacks the reactkit classes |
 
 ## Exports
 
 `package.json` `exports` lists one entry per module. Add the entry in the same PR that adds the module.
 
-| Module kind        | Source                        | Export                                               | App import                         |
-| ------------------ | ----------------------------- | ---------------------------------------------------- | ---------------------------------- |
-| `ui`, `components` | `src/ui/button.tsx`           | `"./ui/*": "./dist/ui/*.js"`                         | `@yama6a/reactkit/ui/button`       |
-| any other folder   | `src/api/index.ts`            | `"./api": "./dist/api/index.js"`                     | `@yama6a/reactkit/api`             |
-| CSS file           | `src/theme.css`               | `"./theme.css": "./dist/theme.css"`                  | `@yama6a/reactkit/theme.css`       |
-| JSON config        | `src/config/prettier.json`    | `"./config/prettier": "./dist/config/prettier.json"` | `@yama6a/reactkit/config/prettier` |
-| command            | `bin/reactkit-check-browsers` | `"bin"` field                                        | `npx reactkit-check-browsers`      |
+| Module kind         | Source                        | Export                                               | App import                         |
+| ------------------- | ----------------------------- | ---------------------------------------------------- | ---------------------------------- |
+| `ui`, `components`  | `src/ui/button.tsx`           | `"./ui/*": "./dist/ui/*.js"`                         | `@yama6a/reactkit/ui/button`       |
+| any other folder    | `src/api/index.ts`            | `"./api": "./dist/api/index.js"`                     | `@yama6a/reactkit/api`             |
+| second folder entry | `src/api/server.ts`           | `"./api/server": "./dist/api/server.js"`             | `@yama6a/reactkit/api/server`      |
+| CSS file            | `src/theme.css`               | `"./theme.css": "./dist/theme.css"`                  | `@yama6a/reactkit/theme.css`       |
+| JSON config         | `src/config/prettier.json`    | `"./config/prettier": "./dist/config/prettier.json"` | `@yama6a/reactkit/config/prettier` |
+| command             | `bin/reactkit-check-browsers` | `"bin"` field                                        | `npx reactkit-check-browsers`      |
 
 - `tsc` writes each `.d.ts` next to its `.js`, so an export needs no `types` condition.
 - `sideEffects` is `["**/*.css"]`. A module with a side effect on import breaks tree shaking in every app. Do not write one.
 - `files` is `dist` and `bin`. Nothing else ships.
-- A `ui` file that apps must not import, such as `use-mobile.ts`, gets a `null` entry in `exports`, so the `./ui/*` pattern does not publish it.
+- A `ui` file that apps must not import gets a `null` entry in `exports`, so the `./ui/*` pattern does not publish it.
+- Code that only a server runs, or that imports an optional peer, gets a second entry of its folder. So a Vite app never loads `sanitize-html`, and a Next.js app never loads `react-router-dom`.
+- `"use client"` stays in `dist`. Every hook file starts with it. `format`, `api` and `markdown` have none, so a server component can call them.
 
 ## Workflow
 
