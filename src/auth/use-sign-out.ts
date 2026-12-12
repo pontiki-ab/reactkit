@@ -2,7 +2,7 @@
 
 import { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { TokenStore } from '../api/client.js';
+import type { TokenStore } from '../api/token-store.js';
 import { disableGoogleAutoSelect } from './google.js';
 
 // useSignOut ends the session at the API, forgets the token, stops Google from signing the browser in

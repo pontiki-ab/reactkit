@@ -2,9 +2,6 @@ import { cache } from 'react';
 import { findFixture, isMockMode, type Fixture } from './mock.js';
 import { ApiError, readProblem } from './problem.js';
 
-export { ApiError, type Problem } from './problem.js';
-export { apiPath, withQuery } from './paths.js';
-
 const TIMEOUT_MS = 10_000;
 
 export interface ServerClientOptions {

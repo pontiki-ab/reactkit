@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore, type ReactNode } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
-import type { TokenStore } from '../api/client.js';
+import type { TokenStore } from '../api/token-store.js';
 import { rememberReturnPath } from './return-path.js';
 
 interface RequireTokenProps {

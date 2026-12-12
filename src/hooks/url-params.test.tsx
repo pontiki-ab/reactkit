@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
-import { readChoice, useChoiceParam, useUrlParam, withParam } from './url-params.js';
+import { readChoice, useChoiceParam, withParam } from './url-params.js';
 
 describe('readChoice', () => {
   it('drops a value the list does not allow', () => {
@@ -26,22 +26,6 @@ function at(url: string) {
     return <MemoryRouter initialEntries={[url]}>{children}</MemoryRouter>;
   };
 }
-
-describe('useUrlParam', () => {
-  it('reads and writes one parameter and keeps the others', () => {
-    const { result } = renderHook(() => [useUrlParam('q'), useLocation().search] as const, {
-      wrapper: at('/banks?q=seb&page=2'),
-    });
-    expect(result.current[0][0]).toBe('seb');
-
-    act(() => result.current[0][1]('nordea'));
-    expect(result.current[1]).toBe('?q=nordea&page=2');
-
-    act(() => result.current[0][1](''));
-    expect(result.current[0][0]).toBe('');
-    expect(result.current[1]).toBe('?page=2');
-  });
-});
 
 describe('useChoiceParam', () => {
   const shows = ['received', 'unread', 'all'] as const;

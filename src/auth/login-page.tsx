@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CircleAlertIcon } from 'lucide-react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { ApiError } from '../api/problem.js';
-import type { TokenStore } from '../api/client.js';
+import type { TokenStore } from '../api/token-store.js';
 import { usePageTitle } from '../hooks/use-page-title.js';
 import { useKitText, useLocale } from '../locale/index.js';
 import { loadGoogle } from './google.js';

@@ -1,4 +1,4 @@
-import { createClient } from '@yama6a/reactkit/api';
+import { createTokenStore } from '@yama6a/reactkit/api';
 import { LoginPage, RequireToken, useSignOut } from '@yama6a/reactkit/auth';
 import { LocaleProvider, type Locale } from '@yama6a/reactkit/locale';
 import {
@@ -40,7 +40,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
 const APP_NAME = 'Shop';
 const THEME_KEY = 'playground.theme';
-const tokens = createClient({ baseUrl: '', auth: 'bearer', tokenKey: 'playground.token' });
+const tokens = createTokenStore('playground.token');
 
 const NAV: NavGroup[] = [
   { items: [{ path: '/', label: 'Dashboard', icon: LayoutDashboardIcon }] },

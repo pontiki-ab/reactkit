@@ -29,6 +29,7 @@
     "./hooks": "./dist/hooks/index.js",
     "./hooks/url-params": "./dist/hooks/url-params.js",
     "./api": "./dist/api/index.js",
+    "./api/client": "./dist/api/client.js",
     "./api/server": "./dist/api/server.js",
     "./api/mock": "./dist/api/mock.js",
     "./auth": "./dist/auth/index.js",

@@ -1,5 +1,5 @@
 import type { AnyHandler } from 'msw';
-import type { TokenStore } from '../api/client.js';
+import type { TokenStore } from '../api/token-store.js';
 
 // MockNetwork is the network of the msw Vite plugin, which the app imports from virtual:msw.
 // reactkit cannot import that module itself, because only the plugin in the app resolves it.
