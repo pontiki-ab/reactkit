@@ -86,6 +86,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@yama6a/reactkit/ui/select';
+import { useLocale } from '@yama6a/reactkit/locale';
 import { MarkdownView } from '@yama6a/reactkit/markdown';
 import { Separator } from '@yama6a/reactkit/ui/separator';
 import {
@@ -115,8 +116,10 @@ import {
   FolderTreeIcon,
   GaugeIcon,
   InfoIcon,
+  LayoutTemplateIcon,
   ListIcon,
   LoaderIcon,
+  LogInIcon,
   MessageSquareIcon,
   MinusIcon,
   MousePointerClickIcon,
@@ -580,6 +583,34 @@ function MarkdownDemo() {
   return <MarkdownView source={REPORT} />;
 }
 
+// AppFrame shows the app demo of app-demo.tsx in a frame, in the locale and theme of the playground.
+function AppFrame({ page, title }: { page: string; title: string }) {
+  const locale = useLocale();
+  const theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+  const src = `?page=${page}&locale=${locale}&theme=${theme}`;
+  return (
+    <div className="flex flex-col gap-2">
+      <iframe key={src} src={src} title={title} className="h-[560px] w-full rounded-lg border" />
+      <a
+        href={src}
+        target="_blank"
+        rel="noreferrer"
+        className="text-sm text-primary hover:underline"
+      >
+        Open in a new tab
+      </a>
+    </div>
+  );
+}
+
+function LoginPageDemo() {
+  return <AppFrame page="login" title="LoginPage" />;
+}
+
+function AppShellDemo() {
+  return <AppFrame page="shell" title="AppShell" />;
+}
+
 function SidebarDemo() {
   return (
     <p className="text-sm text-muted-foreground">
@@ -589,7 +620,8 @@ function SidebarDemo() {
   );
 }
 
-export const demos: { name: string; icon: LucideIcon; render: ComponentType }[] = [
+// A wide demo spans both columns on a desktop.
+export const demos: { name: string; icon: LucideIcon; render: ComponentType; wide?: boolean }[] = [
   { name: 'button', icon: MousePointerClickIcon, render: ButtonDemo },
   { name: 'badge', icon: TagIcon, render: BadgeDemo },
   { name: 'card', icon: CreditCardIcon, render: CardDemo },
@@ -617,4 +649,6 @@ export const demos: { name: string; icon: LucideIcon; render: ComponentType }[] 
   { name: 'chart', icon: BarChart3Icon, render: ChartDemo },
   { name: 'sidebar', icon: PanelLeftIcon, render: SidebarDemo },
   { name: 'markdown', icon: FileTextIcon, render: MarkdownDemo },
+  { name: 'LoginPage', icon: LogInIcon, render: LoginPageDemo, wide: true },
+  { name: 'AppShell', icon: LayoutTemplateIcon, render: AppShellDemo, wide: true },
 ];

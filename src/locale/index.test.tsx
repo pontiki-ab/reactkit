@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { LocaleProvider, useKitText } from './index.js';
+import { LocaleProvider, useKitText, useLocale } from './index.js';
 
 function CloseLabel() {
   return <span>{useKitText().close}</span>;
@@ -22,5 +22,24 @@ describe('useKitText', () => {
       </LocaleProvider>,
     );
     expect(screen.getByText(close)).toBeTruthy();
+  });
+});
+
+describe('useLocale', () => {
+  function Code() {
+    return <span>{useLocale()}</span>;
+  }
+
+  it('returns en without a provider and the locale of the provider inside one', () => {
+    render(
+      <>
+        <Code />
+        <LocaleProvider locale="sv">
+          <Code />
+        </LocaleProvider>
+      </>,
+    );
+    expect(screen.getByText('en')).toBeTruthy();
+    expect(screen.getByText('sv')).toBeTruthy();
   });
 });
