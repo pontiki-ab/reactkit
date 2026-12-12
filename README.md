@@ -1,6 +1,6 @@
 # reactkit
 
-React code that the yama6a frontends share. Today it holds the ESLint, Prettier and TypeScript configs. The shadcn primitives, the theme, the API client, auth, the app shell and the SEO helpers follow.
+React code that the yama6a frontends share. Today it holds the ESLint, Prettier and TypeScript configs, the Tailwind theme, the text tables and the shadcn primitives. The API client, auth, the app shell and the SEO helpers follow.
 
 ## Install
 
@@ -9,12 +9,7 @@ npm install @yama6a/reactkit
 ```
 
 - ESM only. Each module has its own import path, such as `@yama6a/reactkit/config/eslint`. The package has no root import.
-- Tailwind 4 does not scan `node_modules`. An app that renders reactkit components adds an `@source` line to its main CSS file, with a path relative to that file. This section names the final form once `theme.css` exists, because `theme.css` may carry the line itself.
-
-  ```css
-  @import 'tailwindcss';
-  @source "../node_modules/@yama6a/reactkit/dist";
-  ```
+- React 19 and Tailwind 4. The theme and the `ui` modules need both.
 
 | Import                                       | What it holds                                                                                                       |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -22,6 +17,10 @@ npm install @yama6a/reactkit
 | `@yama6a/reactkit/config/prettier`           | the Prettier config of every yama6a frontend                                                                        |
 | `@yama6a/reactkit/config/tsconfig/vite.json` | the compiler options of a Vite app                                                                                  |
 | `@yama6a/reactkit/config/tsconfig/next.json` | the compiler options of a Next.js app                                                                               |
+| `@yama6a/reactkit/theme.css`                 | the Tailwind theme: token mapping, status tones, hover tokens, `.dark` variant, base layer                          |
+| `@yama6a/reactkit/locale`                    | `LocaleProvider` and `useKitText()`, the English, German and Swedish texts of the reactkit components               |
+| `@yama6a/reactkit/ui/<name>`                 | one shadcn primitive per file, such as `ui/button` or `ui/dialog`                                                   |
+| `@yama6a/reactkit/ui/cn`                     | `cn()`, which joins class names with clsx and resolves Tailwind conflicts with tailwind-merge                       |
 
 ## config
 
@@ -86,6 +85,103 @@ That one string is the whole `.prettierrc.json`. Prettier cannot extend a shared
 - `paths`, `include` and `exclude` stay in the app. TypeScript resolves them relative to the file that sets them.
 - `vite.json` sets `types` to `node` and `vitest/globals`. `next.json` sets it to `vitest/globals`. An app without one of these packages sets its own `types`.
 - `next.json` holds the `next` plugin and `incremental`. `next build` accepts the extended config and leaves the app's `tsconfig.json` unchanged.
+
+## theme.css
+
+The app's main CSS file imports Tailwind, then the theme, then sets its brand tokens:
+
+```css
+@import 'tailwindcss';
+@import '@yama6a/reactkit/theme.css';
+
+:root {
+  --radius: 0.5rem;
+  --background: oklch(0.985 0.002 250);
+  --primary: oklch(0.5 0.17 258);
+  /* every token of the first table below */
+}
+
+.dark {
+  --background: oklch(0.16 0.012 260);
+  --primary: oklch(0.7 0.14 258);
+  /* the same tokens for the dark theme */
+}
+```
+
+- `theme.css` imports `tw-animate-css` and holds the variants and the `no-scrollbar` utility of `shadcn/tailwind.css`. Drop both imports from the app CSS. The app needs no `shadcn` package at run time.
+- Dark mode is the class `dark` on `<html>`. The tokens with a default resolve on the element, so they follow `.dark`.
+- `theme.css` carries `@source './**/*.js'`. Tailwind resolves it relative to `theme.css`, so it scans the reactkit files in `node_modules`. The app adds no `@source` line for reactkit. `npm run build` proves this on the playground: it builds the playground against the packed package in `playground/node_modules` and fails when the CSS lacks a class that only reactkit uses.
+- The theme sets no font. Set `--font-sans` in the app's own `@theme` block. `--font-heading` defaults to `--font-sans`.
+
+Tokens the app sets in `:root` and in `.dark`:
+
+| Token                                                                                                                        | Used for                                                            |
+| ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `--radius`                                                                                                                   | the base corner radius. `rounded-sm` to `rounded-2xl` scale from it |
+| `--background`, `--foreground`                                                                                               | the page                                                            |
+| `--card`, `--card-foreground`                                                                                                | cards                                                               |
+| `--popover`, `--popover-foreground`                                                                                          | dialogs, sheets, menus, popovers, toasts                            |
+| `--primary`, `--primary-foreground`                                                                                          | the default button, selected states, focus                          |
+| `--secondary`, `--secondary-foreground`                                                                                      | the secondary button                                                |
+| `--muted`, `--muted-foreground`                                                                                              | quiet backgrounds and secondary text                                |
+| `--accent`, `--accent-foreground`                                                                                            | the focused item of a menu or a select                              |
+| `--destructive`                                                                                                              | the destructive button and errors                                   |
+| `--border`, `--input`, `--ring`                                                                                              | borders, field borders, focus rings                                 |
+| `--sidebar`, `--sidebar-foreground`, `--sidebar-accent`, `--sidebar-accent-foreground`, `--sidebar-border`, `--sidebar-ring` | the sidebar                                                         |
+
+Tokens with a default. Set one only to change it:
+
+| Token                                                                                                        | Default                                           |
+| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
+| `--primary-hover`, `--secondary-hover`, `--destructive-hover`                                                | the base token at 90 % opacity                    |
+| `--destructive-foreground`                                                                                   | `--primary-foreground`                            |
+| `--overlay`                                                                                                  | black at 10 %, behind dialogs, sheets and drawers |
+| `--<tone>-soft`, `--<tone>-strong` for the tones `neutral`, `info`, `success`, `warning`, `danger`, `violet` | a light and a dark pair in `theme.css`            |
+
+- A component hovers through `hover:bg-primary-hover`, never through an opacity modifier such as `bg-primary/90`.
+- A status shows as `bg-<tone>-soft text-<tone>-strong`. `Badge` has a variant per tone.
+- Chart colours stay in the app, such as `--chart-1`. A `ChartConfig` names them.
+
+## locale
+
+Each string that a reactkit component shows comes from a table in English, German or Swedish. Without a provider the components show English. Wrap the app once:
+
+```tsx
+import { LocaleProvider } from '@yama6a/reactkit/locale';
+
+<LocaleProvider locale="sv">
+  <App />
+</LocaleProvider>;
+```
+
+- `locale` is `'en'`, `'de'` or `'sv'`.
+- `useKitText()` returns the table of the current locale, for an app component that needs the same words.
+- `LocaleProvider` is a client component. A Next.js layout renders it around its children.
+
+## ui
+
+```tsx
+import { Button } from '@yama6a/reactkit/ui/button';
+import { cn } from '@yama6a/reactkit/ui/cn';
+```
+
+| Module                                                                                                        | Holds                                                                       |
+| ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `alert-dialog`, `dialog`, `sheet`, `drawer`                                                                   | modal surfaces. The close label of `dialog` and `sheet` comes from `locale` |
+| `popover`, `tooltip`, `dropdown-menu`, `select`, `command`                                                    | floating surfaces. `PopoverAnchor` takes a `virtualRef`                     |
+| `button`, `badge`, `card`, `breadcrumb`, `tabs`, `collapsible`, `separator`, `skeleton`, `progress`, `avatar` | layout and display                                                          |
+| `input`, `textarea`, `label`, `checkbox`, `switch`                                                            | form fields                                                                 |
+| `sidebar`                                                                                                     | the app sidebar. It turns into a sheet below 768 px                         |
+| `sonner`                                                                                                      | `Toaster`                                                                   |
+| `chart`                                                                                                       | `ChartContainer` and the tooltip and legend for recharts                    |
+
+- Install the peers the app imports: `radix-ui` and `lucide-react` for most modules, `sonner` for `ui/sonner`, `recharts` for `ui/chart`.
+- `Button` takes `loading`. It disables the button and shows a spinner. With `asChild` it only sets `aria-disabled`, because a slot takes one child.
+- `Badge` takes the tone variants `neutral`, `info`, `success`, `warning`, `danger` and `violet`.
+- `Toaster` sits top center below 768 px and bottom right above. Its close button has a 44 px touch target. Pass the app's colour theme as `theme`.
+- Tooltips need one `TooltipProvider` around the app, as in Radix.
+- `DrawerContent` keeps `data-vaul-drawer` and a handle with `data-testid="drawer-handle"`. bolan-fe e2e tests select them.
+- `button`, `badge`, `card`, `input`, `textarea` and `skeleton` have no `"use client"`, so a server component renders them as server code. Every other module starts with `"use client"`.
 
 ## Releases
 

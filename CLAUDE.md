@@ -9,9 +9,9 @@ A module is one folder under `src/`, or one file such as `src/theme.css`, with o
 | Module       | Holds                                                                                                             | Exists |
 | ------------ | ----------------------------------------------------------------------------------------------------------------- | ------ |
 | `config/`    | Tool configs that apps extend: eslint (`base`, `next`, `featureBoundaries`), prettier, tsconfig for Vite and Next | yes    |
-| `theme.css`  | Token contract, `@theme inline` mapping, status tones, hover tokens, `.dark` variant, base layer                  | no     |
-| `locale`     | `LocaleProvider` and the `en`, `de`, `sv` tables for every string a reactkit component shows                      | no     |
-| `ui`         | shadcn primitives used by 2 or more apps                                                                          | no     |
+| `theme.css`  | Token contract, `@theme inline` mapping, status tones, hover tokens, `.dark` variant, base layer                  | yes    |
+| `locale`     | `LocaleProvider` and the `en`, `de`, `sv` tables for every string a reactkit component shows                      | yes    |
+| `ui`         | shadcn primitives used by 2 or more apps                                                                          | yes    |
 | `components` | House components built from `ui`                                                                                  | no     |
 | `format`     | Dates, numbers, relative time, percent and currency                                                               | no     |
 | `hooks`      | Shared React hooks                                                                                                | no     |
@@ -31,10 +31,10 @@ A module is one folder under `src/`, or one file such as `src/theme.css`, with o
 
 Other folders:
 
-| Path          | Holds                                                                                                                                                             |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `playground/` | Vite app that renders every `ui` and `components` export on one page. It imports reactkit through the package name, so it checks the built exports. Not published |
-| `scripts/`    | build helpers. `copy-assets.mjs` copies the CSS and JSON files of `src/` to `dist/`                                                                               |
+| Path          | Holds                                                                                                                                                                                                                                                               |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `playground/` | Vite app that renders every `ui` and `components` export on one page. It imports reactkit from the packed package in its own `node_modules`, the way an app does. Not published                                                                                     |
+| `scripts/`    | build helpers. `copy-assets.mjs` copies the CSS and JSON files of `src/` to `dist/`. `install-playground.mjs` puts the packed package into `playground/node_modules`. `check-playground-css.mjs` fails the build when the playground CSS lacks the reactkit classes |
 
 ## Exports
 
@@ -51,6 +51,7 @@ Other folders:
 - `tsc` writes each `.d.ts` next to its `.js`, so an export needs no `types` condition.
 - `sideEffects` is `["**/*.css"]`. A module with a side effect on import breaks tree shaking in every app. Do not write one.
 - `files` is `dist` and `bin`. Nothing else ships.
+- A `ui` file that apps must not import, such as `use-mobile.ts`, gets a `null` entry in `exports`, so the `./ui/*` pattern does not publish it.
 
 ## Workflow
 

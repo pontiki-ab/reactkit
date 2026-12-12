@@ -19,7 +19,11 @@
     "./config/eslint": "./dist/config/eslint.js",
     "./config/prettier": "./dist/config/prettier.json",
     "./config/tsconfig/vite.json": "./dist/config/tsconfig/vite.json",
-    "./config/tsconfig/next.json": "./dist/config/tsconfig/next.json"
+    "./config/tsconfig/next.json": "./dist/config/tsconfig/next.json",
+    "./theme.css": "./dist/theme.css",
+    "./locale": "./dist/locale/index.js",
+    "./ui/*": "./dist/ui/*.js",
+    "./ui/use-mobile": null
   },
   "publishConfig": {
     "access": "public"
@@ -32,12 +36,18 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "build": "rm -rf dist && tsc -p tsconfig.build.json && node scripts/copy-assets.mjs && publint --strict && attw --pack --profile esm-only && tsc -p playground && vite build playground",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && node scripts/copy-assets.mjs && publint --strict && attw --pack --profile esm-only --exclude-entrypoints ./theme.css && node scripts/install-playground.mjs && tsc -p playground && vite build playground && node scripts/check-playground-css.mjs",
     "dev": "vite playground"
   },
   "peerDependencies": {
     "eslint": "^10.0.0",
-    "eslint-config-next": "^16.0.0"
+    "eslint-config-next": "^16.0.0",
+    "lucide-react": "^1.0.0",
+    "radix-ui": "^1.4.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "recharts": "^3.8.0",
+    "sonner": "^2.0.0"
   },
   "peerDependenciesMeta": {
     "eslint": {
@@ -45,26 +55,53 @@
     },
     "eslint-config-next": {
       "optional": true
+    },
+    "lucide-react": {
+      "optional": true
+    },
+    "radix-ui": {
+      "optional": true
+    },
+    "recharts": {
+      "optional": true
+    },
+    "sonner": {
+      "optional": true
     }
   },
   "dependencies": {
     "@eslint/js": "^10.0.1",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "cmdk": "^1.1.1",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
-    "typescript-eslint": "^8.75.0"
+    "tailwind-merge": "^3.7.3",
+    "tw-animate-css": "^1.4.0",
+    "typescript-eslint": "^8.75.0",
+    "vaul": "^1.1.2"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^10.17.0",
+    "jsdom": "^31.2.0",
+    "lucide-react": "^1.91.0",
     "prettier": "^3.10.2",
     "publint": "^0.3.25",
+    "radix-ui": "^1.8.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "recharts": "^3.11.3",
+    "sonner": "^2.0.8",
+    "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3",
     "vite": "^8.4.2",
     "vitest": "^5.1.2"
