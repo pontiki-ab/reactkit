@@ -1,8 +1,12 @@
+import { render } from '@testing-library/react';
+import { ExternalLink } from 'lucide-react';
+import { createElement } from 'react';
 import { describe, expect, it } from 'vitest';
+import { ACTION_ICONS, ActionIcon } from '../components/action-icon.js';
 import { setupDom } from './setup.js';
 
-// The setup file of the repo calls setupDom without a token key. This file adds one.
-setupDom({ tokenKey: 'test.sessionToken' });
+// The setup file of the repo calls setupDom without options. This file adds them.
+setupDom({ tokenKey: 'test.sessionToken', actionIcons: { ...ACTION_ICONS, open: ExternalLink } });
 
 describe('setupDom', () => {
   it('starts each test signed in', () => {
@@ -20,5 +24,11 @@ describe('setupDom', () => {
     expect(window.matchMedia('(max-width: 767px)').matches).toBe(false);
     expect(typeof ResizeObserver).toBe('function');
     expect(typeof Element.prototype.hasPointerCapture).toBe('function');
+  });
+
+  it('gives ActionIcon the icons of the app without a provider', () => {
+    const { container } = render(createElement(ActionIcon, { action: 'open' }));
+
+    expect(container.querySelector('svg')?.getAttribute('class')).toContain('lucide-external-link');
   });
 });

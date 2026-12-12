@@ -296,6 +296,7 @@ declare module '@yama6a/reactkit/components/action-icon' {
 ```
 
 - Render `<ActionIconsProvider icons={APP_ACTION_ICONS}>` once around the app. The type check then accepts `action="signOut"` in `ActionIcon`, `IconButton` and the `confirmAction` of `ConfirmDialog`.
+- A test renders a page without the provider. Pass the same map to `setupDom({ actionIcons: APP_ACTION_ICONS })`, so the app's own actions show there too.
 - An app with only the core actions needs neither the provider nor the `declare module` block.
 
 ## format
@@ -708,8 +709,9 @@ import { LegalPage } from '@yama6a/reactkit/legal';
 ```ts
 // src/test/setup.ts, the setupFiles entry of vitest
 import { setupDom } from '@yama6a/reactkit/testing';
+import { APP_ACTION_ICONS } from '../shared/actionIcons';
 
-setupDom({ tokenKey: 'shop.sessionToken' });
+setupDom({ tokenKey: 'shop.sessionToken', actionIcons: APP_ACTION_ICONS });
 ```
 
 `setupDom` does this for every test file:
@@ -718,6 +720,7 @@ setupDom({ tokenKey: 'shop.sessionToken' });
 | ----------- | ----------------------------------------------------------------------------------------------------------- |
 | once        | brings `localStorage` and `sessionStorage` onto `globalThis`, which vitest 5 leaves undefined under jsdom   |
 | once        | stubs `matchMedia`, `ResizeObserver`, `scrollIntoView` and the pointer capture methods, which jsdom lacks   |
+| before all  | adds `actionIcons` to `ACTION_ICONS`, when given. `ActionIcon` outside a provider then shows them           |
 | before each | stores `test-token` under `tokenKey`, when given                                                            |
 | before each | answers every `fetch` with a 404 problem, so no test calls the network. A test that stubs fetch replaces it |
 | after each  | unmounts the testing-library render, resets `FakeXhr`, clears both storages and turns off fake timers       |
