@@ -89,6 +89,47 @@ describe('mockRoutes', () => {
   });
 });
 
+describe('a Request object', () => {
+  it('answers a route and records the URL, method, headers and JSON body', async () => {
+    const fetchMock = mockRoutes({ 'POST /v1/users': { id: 1 } });
+
+    const answer = await fetch(
+      new Request(`${API}/v1/users`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer t' },
+        body: JSON.stringify({ name: 'Anna' }),
+      }),
+    );
+
+    await expect(answer.json()).resolves.toEqual({ id: 1 });
+    expect(sentRequest(fetchMock)).toMatchObject({
+      url: `${API}/v1/users`,
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: 'Bearer t' },
+      body: { name: 'Anna' },
+    });
+    expect(requestsTo(fetchMock, '/v1/users', 'POST')).toHaveLength(1);
+  });
+
+  it('records the body of a Request that mockFetch answers', async () => {
+    const fetchMock = mockFetch(jsonResponse({}));
+
+    await fetch(new Request(`${API}/v1/notes`, { method: 'PUT', body: 'plain text' }));
+
+    expect(sentRequest(fetchMock).body).toBe('plain text');
+    expect(sentRequest(fetchMock).method).toBe('PUT');
+  });
+});
+
+describe('a relative URL', () => {
+  it('resolves against the page', async () => {
+    const fetchMock = mockRoutes({ 'GET /v1/me': { id: 1 } });
+
+    await expect((await fetch('/api/v1/me')).json()).resolves.toEqual({ id: 1 });
+    expect(requestsTo(fetchMock, '/v1/me')).toHaveLength(1);
+  });
+});
+
 describe('brokenResponse', () => {
   it('breaks off while the body is read', async () => {
     await expect(brokenResponse().json()).rejects.toThrow();

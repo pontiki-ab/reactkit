@@ -27,24 +27,55 @@ export function brokenResponse(first = '{"user":') {
 
 export type FetchMock = ReturnType<typeof vi.fn<typeof fetch>>;
 
+// A generated client passes fetch a Request, whose body only an async read gets. mockFetch and
+// mockRoutes read it before they answer, so sentRequest can return it.
+const requestBodies = new WeakMap<Request, unknown>();
+
+async function readRequestBody(input: RequestInfo | URL): Promise<void> {
+  if (!(input instanceof Request) || input.body === null || requestBodies.has(input)) return;
+  const copy = input.clone();
+  const type = copy.headers.get('Content-Type') ?? '';
+  if (type.startsWith('multipart/form-data')) {
+    requestBodies.set(input, await copy.formData());
+    return;
+  }
+  const text = await copy.text();
+  requestBodies.set(input, type.includes('json') ? JSON.parse(text) : text);
+}
+
 // mockFetch answers the next calls of fetch with the responses in their order.
 export function mockFetch(...responses: Response[]): FetchMock {
   const fetchMock = vi.fn<typeof fetch>();
-  for (const response of responses) fetchMock.mockResolvedValueOnce(response);
+  for (const response of responses) {
+    fetchMock.mockImplementationOnce(async (input) => {
+      await readRequestBody(input);
+      return response;
+    });
+  }
   vi.stubGlobal('fetch', fetchMock);
   return fetchMock;
 }
 
-// apiPathOf drops the /api prefix of the app APIs, so a route key reads as the path in the spec.
+function urlOf(input: RequestInfo | URL): string {
+  return input instanceof Request ? input.url : String(input);
+}
+
+function methodOf(input: RequestInfo | URL, init: RequestInit | undefined): string {
+  return init?.method ?? (input instanceof Request ? input.method : 'GET');
+}
+
+// apiPathOf drops the /api prefix of the app APIs, so a route key reads as the path in the spec. A
+// relative URL resolves against the page, as in a browser.
 function apiPathOf(url: string): string {
-  return new URL(url).pathname.replace(/^\/api/, '');
+  return new URL(url, globalThis.location?.origin).pathname.replace(/^\/api/, '');
 }
 
 // mockRoutes answers each "METHOD /v1/path" with its JSON body, or with a Response that it holds,
 // and anything else with 404. A body may be a promise, such as the answer of later.
 export function mockRoutes(routes: Record<string, unknown>): FetchMock {
   const fetchMock = vi.fn<typeof fetch>(async (input, init) => {
-    const key = `${init?.method ?? 'GET'} ${apiPathOf(String(input))}`;
+    await readRequestBody(input);
+    const key = `${methodOf(input, init)} ${apiPathOf(urlOf(input))}`;
     if (key in routes) {
       const answer = await routes[key];
       return answer instanceof Response ? answer : jsonResponse(answer);
@@ -68,10 +99,19 @@ export interface SentRequest<Body = unknown> {
 }
 
 export function sentRequest<Body = unknown>(fetchMock: FetchMock, call = 0): SentRequest<Body> {
-  const [url, init] = fetchMock.mock.calls[call];
+  const [input, init] = fetchMock.mock.calls[call];
+  if (input instanceof Request) {
+    return {
+      url: input.url,
+      method: input.method,
+      credentials: input.credentials,
+      headers: Object.fromEntries(input.headers),
+      body: requestBodies.get(input) as Body,
+    };
+  }
   return {
-    url: String(url),
-    method: init?.method ?? 'GET',
+    url: String(input),
+    method: methodOf(input, init),
     credentials: init?.credentials,
     headers: (init?.headers ?? {}) as Record<string, string>,
     body: typeof init?.body === 'string' ? JSON.parse(init.body) : (init?.body ?? undefined),
