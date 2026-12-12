@@ -83,6 +83,18 @@ export default defineConfig(next());
   ```
 
 - A later config that sets `no-restricted-imports` for the same files replaces the feature rule. ESLint does not merge two settings of one rule.
+- `restrict` takes more `paths` and `patterns` of `no-restricted-imports`, and adds them to every rule that `featureBoundaries` returns. So a feature file keeps an app rule such as this one of a Wails app:
+
+  ```js
+  featureBoundaries(PAGES, {
+    restrict: {
+      paths: [{ name: '@wailsio/runtime', message: 'Only backend/ imports the Wails runtime.' }],
+      patterns: [{ regex: '(^|/)bindings/', message: 'Only backend/ imports the bindings.' }],
+    },
+  });
+  ```
+
+- A pattern in `restrict` is an object with `group` or `regex`. ESLint refuses a mix of string and object patterns, and the feature rule is an object.
 
 ### Prettier
 
