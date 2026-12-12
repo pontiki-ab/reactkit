@@ -13,7 +13,8 @@
   ],
   "files": [
     "dist",
-    "bin"
+    "bin",
+    "!bin/*.test.ts"
   ],
   "exports": {
     "./config/eslint": "./dist/config/eslint.js",
@@ -34,9 +35,19 @@
     "./shell": "./dist/shell/index.js",
     "./markdown": "./dist/markdown/index.js",
     "./markdown/server": "./dist/markdown/server.js",
+    "./seo": "./dist/seo/index.js",
+    "./csp": "./dist/csp/index.js",
+    "./analytics": "./dist/analytics/index.js",
+    "./turnstile": "./dist/turnstile/index.js",
+    "./legal": "./dist/legal/index.js",
     "./testing": "./dist/testing/index.js",
     "./testing/router": "./dist/testing/router.js",
+    "./testing/playwright": "./dist/testing/playwright.js",
     "./mocks": "./dist/mocks/index.js"
+  },
+  "bin": {
+    "reactkit-check-browsers": "bin/reactkit-check-browsers",
+    "reactkit-check-translations": "bin/reactkit-check-translations"
   },
   "publishConfig": {
     "access": "public"
@@ -53,11 +64,13 @@
     "dev": "vite playground"
   },
   "peerDependencies": {
+    "@playwright/test": "^1.57.0",
     "@testing-library/react": "^16.0.0",
     "eslint": "^10.0.0",
     "eslint-config-next": "^16.0.0",
     "lucide-react": "^1.0.0",
     "msw": "^3.0.0",
+    "next": "^16.0.0",
     "radix-ui": "^1.4.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
@@ -68,6 +81,9 @@
     "zod": "^4.0.0"
   },
   "peerDependenciesMeta": {
+    "@playwright/test": {
+      "optional": true
+    },
     "@testing-library/react": {
       "optional": true
     },
@@ -81,6 +97,9 @@
       "optional": true
     },
     "msw": {
+      "optional": true
+    },
+    "next": {
       "optional": true
     },
     "radix-ui": {
@@ -104,6 +123,7 @@
   },
   "dependencies": {
     "@eslint/js": "^10.0.1",
+    "@marsidev/react-turnstile": "^1.7.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
@@ -121,6 +141,7 @@
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
@@ -133,6 +154,7 @@
     "jsdom": "^31.2.0",
     "lucide-react": "^1.91.0",
     "msw": "^3.0.10",
+    "next": "^16.5.1",
     "prettier": "^3.10.2",
     "publint": "^0.3.25",
     "radix-ui": "^1.8.4",

@@ -19,15 +19,15 @@ A module is one folder under `src/`, or one file such as `src/theme.css`, with o
 | `auth`       | Google sign-in: login page, token gate, sign-out, return path, session context                                        | yes    |
 | `shell`      | App shell, sidebar nav, top bar, user and theme menus, theme store, error pages                                       | yes    |
 | `markdown`   | `MarkdownView` and server-side `renderMarkdown` in `server.ts`, its own entry                                         | yes    |
-| `seo`        | Metadata helper, robots, sitemap, JSON-LD, RSS                                                                        | no     |
-| `csp`        | Security headers and CSP builder for `next.config.ts`                                                                 | no     |
-| `analytics`  | Umami loader                                                                                                          | no     |
-| `turnstile`  | Cloudflare Turnstile field and hook                                                                                   | no     |
-| `legal`      | Impressum and Datenschutz building blocks                                                                             | no     |
+| `seo`        | Metadata helper, robots, sitemap, JSON-LD, RSS                                                                        | yes    |
+| `csp`        | Security headers and CSP builder for `next.config.ts`                                                                 | yes    |
+| `analytics`  | Umami loader and `trackEvent`                                                                                         | yes    |
+| `turnstile`  | Cloudflare Turnstile field, token hook and the failure text of a form                                                 | yes    |
+| `legal`      | Impressum and Datenschutz building blocks                                                                             | yes    |
 | `sitelayout` | Public site header, footer, breadcrumb, language toggle, page shell                                                   | no     |
-| `testing`    | vitest setup and stubs. `router.tsx` is its own entry, because it needs `react-router-dom`. Playwright helpers follow | yes    |
+| `testing`    | vitest setup and stubs. `router.tsx` and `playwright.ts` are entries of their own, because both need an optional peer | yes    |
 | `mocks`      | msw responders and `startMocks`                                                                                       | yes    |
-| `bin/`       | `reactkit-check-browsers`, `reactkit-check-translations`. Sits at the repo root, not in `src/`                        | no     |
+| `bin/`       | `reactkit-check-browsers`, `reactkit-check-translations`. Sits at the repo root, not in `src/`                        | yes    |
 
 Other folders:
 
@@ -51,10 +51,10 @@ Other folders:
 
 - `tsc` writes each `.d.ts` next to its `.js`, so an export needs no `types` condition.
 - `sideEffects` is `["**/*.css"]`. A module with a side effect on import breaks tree shaking in every app. Do not write one.
-- `files` is `dist` and `bin`. Nothing else ships.
+- `files` is `dist` and `bin`, without the tests in `bin`. Nothing else ships.
 - A `ui` file that apps must not import gets a `null` entry in `exports`, so the `./ui/*` pattern does not publish it.
 - Code that only a server runs, or that imports an optional peer, gets a second entry of its folder. So a Vite app never loads `sanitize-html`, and a Next.js app never loads `react-router-dom`. `auth` and `shell` import `react-router-dom` in their main entry, because only single-page apps import them.
-- `"use client"` stays in `dist`. Every hook file starts with it, and so does every component file that uses state, effects, context or handlers. `format`, `api` and `markdown` have none, so a server component can call them.
+- `"use client"` stays in `dist`. Every hook file starts with it, and so does every component file that uses state, effects, context or handlers. `format`, `api`, `markdown`, `seo`, `csp` and `LegalPage` have none, so a server component can call them.
 
 ## Workflow
 
@@ -74,7 +74,7 @@ Other folders:
 ## Conventions
 
 - Relative imports only, with the `.js` extension: `import { cn } from '../ui/cn.js'`. `tsc` does not rewrite an `@/` path, and Node needs the extension.
-- Tests sit next to the file they test, as `<name>.test.ts`. The build leaves them out of `dist/`.
+- Tests sit next to the file they test, as `<name>.test.ts`. The build leaves them out of `dist/`, and `files` leaves them out of `bin/`.
 - A runtime dependency that every app also installs, such as `react`, is a peer. A tool that only reactkit's code calls is a dependency.
 - An optional peer is never imported at the top of a module that other callers load. `next()` in `src/config/eslint.ts` loads `eslint-config-next` on call for this reason.
 - `eslint.config.js` uses `base` from `src/config/eslint.ts`. Node strips the types, so that file holds only erasable TypeScript.

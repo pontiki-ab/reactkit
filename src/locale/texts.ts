@@ -44,6 +44,12 @@ export interface KitText {
   errorDetails: string;
   tryAgain: string;
   reloadPage: string;
+  formNotSent: string;
+  formTurnstile: string;
+  formTurnstileUnavailable: string;
+  formInvalid: string;
+  formFailed: string;
+  lastUpdated: string;
 }
 
 export const texts: Record<Locale, KitText> = {
@@ -92,6 +98,14 @@ export const texts: Record<Locale, KitText> = {
     errorDetails: 'Error details',
     tryAgain: 'Try again',
     reloadPage: 'Reload the page',
+    formNotSent: 'Nothing was sent. What you wrote is still here. Try again later.',
+    formTurnstile: 'The check that you are a person failed. Try again.',
+    formTurnstileUnavailable:
+      'The security check is not available right now. Try again in a moment.',
+    formInvalid: 'Something in the form is wrong. Check the fields and try again.',
+    formFailed:
+      'Something went wrong and nothing was sent. What you wrote is still here. Try again in a moment.',
+    lastUpdated: 'Last updated',
   },
   de: {
     close: 'Schließen',
@@ -140,6 +154,15 @@ export const texts: Record<Locale, KitText> = {
     errorDetails: 'Fehlerdetails',
     tryAgain: 'Noch einmal versuchen',
     reloadPage: 'Seite neu laden',
+    formNotSent: 'Nichts wurde gesendet. Dein Text ist noch da. Versuch es später noch einmal.',
+    formTurnstile:
+      'Die Prüfung, dass du ein Mensch bist, ist fehlgeschlagen. Versuch es noch einmal.',
+    formTurnstileUnavailable:
+      'Die Sicherheitsprüfung ist gerade nicht erreichbar. Versuch es gleich noch einmal.',
+    formInvalid: 'Im Formular stimmt etwas nicht. Prüfe die Felder und versuch es noch einmal.',
+    formFailed:
+      'Etwas ist schiefgelaufen, und nichts wurde gesendet. Dein Text ist noch da. Versuch es gleich noch einmal.',
+    lastUpdated: 'Zuletzt aktualisiert am',
   },
   sv: {
     close: 'Stäng',
@@ -186,5 +209,13 @@ export const texts: Record<Locale, KitText> = {
     errorDetails: 'Felinformation',
     tryAgain: 'Försök igen',
     reloadPage: 'Ladda om sidan',
+    formNotSent: 'Inget skickades. Det du skrev finns kvar. Försök igen senare.',
+    formTurnstile: 'Kontrollen att du är en människa misslyckades. Försök igen.',
+    formTurnstileUnavailable:
+      'Säkerhetskontrollen går inte att nå just nu. Försök igen om en stund.',
+    formInvalid: 'Något i formuläret stämmer inte. Kontrollera fälten och försök igen.',
+    formFailed:
+      'Något gick fel och inget skickades. Det du skrev finns kvar. Försök igen om en stund.',
+    lastUpdated: 'Senast uppdaterad',
   },
 };
