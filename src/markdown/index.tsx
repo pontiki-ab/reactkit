@@ -1,8 +1,9 @@
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { linkClass } from '../components/class-names.js';
 import { cn } from '../ui/cn.js';
 
-const LINK_CLASS = 'font-medium text-primary underline underline-offset-4';
+export { articleBodyClass } from './article-body.js';
 
 const COMPONENTS: Components = {
   h1: ({ node: _node, ...props }) => <h3 className="mt-2 text-base font-semibold" {...props} />,
@@ -16,7 +17,7 @@ const COMPONENTS: Components = {
     <ol className="flex list-decimal flex-col gap-1.5 pl-5" {...props} />
   ),
   a: ({ node: _node, ...props }) => (
-    <a className={LINK_CLASS} target="_blank" rel="noopener noreferrer" {...props} />
+    <a className={linkClass} target="_blank" rel="noopener noreferrer" {...props} />
   ),
   code: ({ node: _node, ...props }) => (
     <code className="rounded bg-muted px-1 py-0.5 text-xs" {...props} />
@@ -32,7 +33,7 @@ function componentsFor(onLinkClick: ((href: string) => void) | undefined): Compo
     ...COMPONENTS,
     a: ({ node: _node, href, ...props }) => (
       <a
-        className={LINK_CLASS}
+        className={linkClass}
         href={href}
         onClick={(e) => {
           e.preventDefault();

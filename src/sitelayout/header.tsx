@@ -5,6 +5,7 @@ import { useState, type ReactNode } from 'react';
 import { useKitText } from '../locale/index.js';
 import { Button } from '../ui/button.js';
 import { cn } from '../ui/cn.js';
+import { usePageLanguages } from './language-links.js';
 import { LanguageToggle, type SiteLanguage } from './language-toggle.js';
 import type { SiteLink } from './link.js';
 import { MobileNavDrawer } from './mobile-nav-drawer.js';
@@ -29,6 +30,7 @@ export interface SiteHeaderProps<H extends string> {
   // brandMark is the logo left of brandName. Size it, such as with size-9.
   brandMark: ReactNode;
   brandName: string;
+  // languages links the current page in each language. A PageLanguages of the page replaces them.
   languages: SiteLanguage[];
   menuBreakpoint: MenuBreakpoint;
 }
@@ -41,10 +43,11 @@ export function SiteHeader<H extends string>({
   Link,
   brandMark,
   brandName,
-  languages,
+  languages: headerLanguages,
   menuBreakpoint,
 }: SiteHeaderProps<H>) {
   const text = useKitText();
+  const languages = usePageLanguages() ?? headerLanguages;
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const breakpoint = MENU_BREAKPOINTS[menuBreakpoint];
   const active = activeNavLink(nav, pathname);

@@ -12,6 +12,7 @@ import {
   organization,
   organizationRef,
   qaPage,
+  webPage,
   webSite,
 } from './jsonld.js';
 
@@ -204,5 +205,39 @@ describe('list builders', () => {
       '@type': 'DefinedTermSet',
       hasDefinedTerm: [{ '@type': 'DefinedTerm', inDefinedTermSet: 'https://x.test/o' }],
     });
+  });
+});
+
+describe('webPage', () => {
+  const page = {
+    siteUrl: SITE,
+    name: 'Om oss',
+    url: `${SITE}/sv/om-oss`,
+    description: 'Vilka vi är.',
+    inLanguage: 'sv-SE',
+  };
+
+  it('points at the WebSite and the Organization of the site', () => {
+    expect(webPage(page)).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      '@id': `${SITE}/sv/om-oss#webpage`,
+      name: 'Om oss',
+      description: 'Vilka vi är.',
+      url: `${SITE}/sv/om-oss`,
+      inLanguage: 'sv-SE',
+      isPartOf: { '@id': `${SITE}/#website` },
+      publisher: { '@id': `${SITE}/#organization` },
+    });
+  });
+
+  it('has the subject and the main entity only when they are given', () => {
+    const data = webPage({
+      ...page,
+      about: { '@type': 'FinancialProduct', name: 'Bolån' },
+      mainEntity: { '@id': `${SITE}/sv/om-oss#service` },
+    });
+    expect(data.about).toEqual({ '@type': 'FinancialProduct', name: 'Bolån' });
+    expect(data.mainEntity).toEqual({ '@id': `${SITE}/sv/om-oss#service` });
   });
 });
