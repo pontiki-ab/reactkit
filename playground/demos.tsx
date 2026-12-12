@@ -120,6 +120,7 @@ import {
   ListIcon,
   LoaderIcon,
   LogInIcon,
+  MenuIcon,
   MessageSquareIcon,
   MinusIcon,
   MousePointerClickIcon,
@@ -519,14 +520,24 @@ function ProgressDemo() {
   return <Progress value={60} aria-label="Crawl progress" />;
 }
 
+// The second row is a top bar: a separator with its own height sits centred next to a taller button.
 function SeparatorDemo() {
   return (
-    <div className="flex h-5 items-center gap-3 text-sm">
-      <span>Rates</span>
-      <Separator orientation="vertical" />
-      <span>Banks</span>
-      <Separator orientation="vertical" />
-      <span>History</span>
+    <div className="grid gap-3">
+      <div className="flex h-5 items-center gap-3 text-sm">
+        <span>Rates</span>
+        <Separator orientation="vertical" />
+        <span>Banks</span>
+        <Separator orientation="vertical" />
+        <span>History</span>
+      </div>
+      <div className="flex items-center gap-1 rounded-lg border px-2 py-1 text-sm">
+        <Button size="icon" variant="ghost" aria-label="Menu">
+          <MenuIcon />
+        </Button>
+        <Separator orientation="vertical" className="mx-1 h-5" />
+        <span className="font-medium">Admin</span>
+      </div>
     </div>
   );
 }
