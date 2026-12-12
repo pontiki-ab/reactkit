@@ -3,11 +3,17 @@
 import {
   ArrowLeft,
   ArrowRight,
+  Check,
+  Copy,
   Download,
+  Filter,
   Pencil,
   Plus,
   RefreshCw,
+  RotateCcw,
   Save,
+  Search,
+  Send,
   Trash2,
   Upload,
   X,
@@ -25,7 +31,13 @@ type CoreActionIcons = Record<
   | 'download'
   | 'upload'
   | 'open'
-  | 'back',
+  | 'back'
+  | 'search'
+  | 'copy'
+  | 'send'
+  | 'reset'
+  | 'filter'
+  | 'apply',
   LucideIcon
 >;
 
@@ -40,6 +52,12 @@ export const ACTION_ICONS: CoreActionIcons = {
   upload: Upload,
   open: ArrowRight,
   back: ArrowLeft,
+  search: Search,
+  copy: Copy,
+  send: Send,
+  reset: RotateCcw,
+  filter: Filter,
+  apply: Check,
 };
 
 // An app adds its own actions to ActionIcons through module augmentation, then passes the full map

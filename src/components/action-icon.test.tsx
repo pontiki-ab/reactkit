@@ -20,4 +20,17 @@ describe('ActionIcon', () => {
 
     expect(container.querySelector('svg.lucide-chevron-down')).toBeTruthy();
   });
+
+  it.each([
+    ['search', 'lucide-search'],
+    ['copy', 'lucide-copy'],
+    ['send', 'lucide-send'],
+    ['reset', 'lucide-rotate-ccw'],
+    ['filter', 'lucide-filter'],
+    ['apply', 'lucide-check'],
+  ] as const)('shows the icon of the admin apps for %s', (action, icon) => {
+    const { container } = render(<ActionIcon action={action} />);
+
+    expect(container.querySelector('svg')?.getAttribute('class')).toContain(icon);
+  });
 });

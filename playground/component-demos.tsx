@@ -10,6 +10,8 @@ import {
 } from '@yama6a/reactkit/components/class-names';
 import { ConfirmDialog } from '@yama6a/reactkit/components/confirm-dialog';
 import { DataTable } from '@yama6a/reactkit/components/data-table';
+import { DeleteButton } from '@yama6a/reactkit/components/delete-button';
+import { DetailList } from '@yama6a/reactkit/components/detail-list';
 import { EmptyState } from '@yama6a/reactkit/components/empty-state';
 import { ExternalLink } from '@yama6a/reactkit/components/external-link';
 import { Field } from '@yama6a/reactkit/components/field';
@@ -17,20 +19,26 @@ import { FilterButtons } from '@yama6a/reactkit/components/filter-buttons';
 import { FormActions } from '@yama6a/reactkit/components/form-actions';
 import { IconButton } from '@yama6a/reactkit/components/icon-button';
 import { LoadFailed } from '@yama6a/reactkit/components/load-failed';
+import { NativeSelect } from '@yama6a/reactkit/components/native-select';
 import { Notice } from '@yama6a/reactkit/components/notice';
 import { PageHeader } from '@yama6a/reactkit/components/page-header';
 import { PageSkeleton } from '@yama6a/reactkit/components/page-skeleton';
 import { RelativeTime } from '@yama6a/reactkit/components/relative-time';
+import { RouteId } from '@yama6a/reactkit/components/route-id';
+import { SearchInput } from '@yama6a/reactkit/components/search-input';
 import { SectionTitle } from '@yama6a/reactkit/components/section-title';
 import { ShowMore } from '@yama6a/reactkit/components/show-more';
 import { status, StatusBadge, StatusIcon, type Status } from '@yama6a/reactkit/components/status';
 import { Button } from '@yama6a/reactkit/ui/button';
 import { Input } from '@yama6a/reactkit/ui/input';
+import { Route, Routes } from 'react-router-dom';
 import {
   AlertTriangleIcon,
   BadgeCheckIcon,
   BellRingIcon,
   ClockIcon,
+  FingerprintIcon,
+  ListIcon,
   CodeIcon,
   FilterIcon,
   Hand,
@@ -46,6 +54,8 @@ import {
   ShapesIcon,
   SquareDashedIcon,
   TableIcon,
+  TextSearchIcon,
+  Trash2Icon,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -88,6 +98,23 @@ const offers = [
   },
 ] as const;
 
+const customers = [
+  {
+    name: 'Physiotherapie am Schlosspark Charlottenburg-Wilmersdorf GmbH',
+    contact: 'Anna Schmidt',
+    email: 'anna@example.de',
+    seats: 12,
+    status: 'active',
+  },
+  {
+    name: 'praxis.nord@kundenservice-verwaltung.example.de',
+    contact: 'Jonas Weber',
+    email: 'jonas.weber@example.de',
+    seats: 4,
+    status: 'pending',
+  },
+] as const;
+
 const rates = [
   { day: '2026-12-01', seb: 2.5, nordea: 2.35, avanza: 2.8, lf: 2.4, swedbank: 2.25 },
   { day: '2026-11-01', seb: 2.6, nordea: 2.45, avanza: 2.95, lf: 2.5, swedbank: 2.3 },
@@ -96,24 +123,31 @@ const rates = [
 
 function PageHeaderDemo() {
   return (
-    <PageHeader
-      title="SEB Sparkonto"
-      icon={LandmarkIcon}
-      description="Variable rate savings account. The crawler reads the rate page every morning."
-      meta={<StatusBadge status={OFFER_STATUSES.active} />}
-      actions={
-        <>
-          <Button variant="outline">
-            <ActionIcon action="refresh" />
-            Crawl now
-          </Button>
-          <Button>
-            <ActionIcon action="edit" />
-            Edit
-          </Button>
-        </>
-      }
-    />
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="SEB Sparkonto"
+        icon={LandmarkIcon}
+        description="Variable rate savings account. The crawler reads the rate page every morning."
+        meta={<StatusBadge status={OFFER_STATUSES.active} />}
+        actions={
+          <>
+            <Button variant="outline">
+              <ActionIcon action="refresh" />
+              Crawl now
+            </Button>
+            <Button>
+              <ActionIcon action="edit" />
+              Edit
+            </Button>
+          </>
+        }
+      />
+      <PageHeader
+        title="Disk on tc2 is 91 % full"
+        description="A link with a trailing icon keeps its text on a phone."
+        actions={<ExternalLink href="https://example.com">Open the rule in Grafana</ExternalLink>}
+      />
+    </div>
   );
 }
 
@@ -228,6 +262,24 @@ function DataTableDemo() {
             </td>
             <td className={`${cellClass} text-right`}>
               <IconButton action="edit" label={`Edit ${o.name}`} />
+            </td>
+          </tr>
+        ))}
+      </DataTable>
+      <DataTable columns={['Customer', 'Contact', 'Email', 'Seats', 'Status', '']}>
+        {customers.map((c) => (
+          <tr key={c.email} className={rowClass}>
+            <td className={`${cellClass} font-medium`}>{c.name}</td>
+            <td className={cellClass}>{c.contact}</td>
+            <td className={cellClass}>{c.email}</td>
+            <td data-label="Seats" className={cellClass}>
+              {c.seats}
+            </td>
+            <td data-status className={cellClass}>
+              <StatusBadge status={OFFER_STATUSES[c.status]} />
+            </td>
+            <td className={`${cellClass} text-right`}>
+              <IconButton action="edit" label={`Edit ${c.name}`} />
             </td>
           </tr>
         ))}
@@ -391,6 +443,107 @@ function ClassNamesDemo() {
   );
 }
 
+function SearchInputDemo() {
+  const [kind, setKind] = useState('all');
+  return (
+    <div className="flex flex-col gap-3 sm:flex-row">
+      <SearchInput
+        aria-label="Search providers"
+        placeholder="Search providers"
+        className="flex-1"
+      />
+      <NativeSelect
+        aria-label="Kind"
+        value={kind}
+        onChange={(e) => setKind(e.target.value)}
+        className="sm:w-40"
+        options={[
+          { value: 'all', label: 'All kinds' },
+          { value: 'savings', label: 'Savings' },
+          { value: 'fixed', label: 'Fixed term' },
+        ]}
+      />
+    </div>
+  );
+}
+
+function DetailListDemo() {
+  return (
+    <DetailList
+      items={[
+        { label: 'Slug', value: 'seb' },
+        { label: 'Status', value: <StatusBadge status={OFFER_STATUSES.active} /> },
+        {
+          label: 'Rate page',
+          value: (
+            <ExternalLink href="https://example.com">
+              https://seb.example.se/privat/spara-och-investera/sparkonton/sparkonto
+            </ExternalLink>
+          ),
+        },
+        { label: 'Updated', value: <RelativeTime at={ago(190)} /> },
+      ]}
+    />
+  );
+}
+
+function DeleteButtonDemo() {
+  const [deleted, setDeleted] = useState(0);
+  const wait = () => new Promise((resolve) => setTimeout(resolve, 400));
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <DeleteButton
+        what="rate window"
+        warning="Readers no longer see this rate on the bank page."
+        delete={wait}
+        onDeleted={() => setDeleted((n) => n + 1)}
+      />
+      <DeleteButton
+        what="user"
+        warning="The user can no longer sign in."
+        delete={wait}
+        onDeleted={() => setDeleted((n) => n + 1)}
+        iconOnly
+      />
+      <span className="text-sm text-muted-foreground">Deleted: {deleted}</span>
+    </div>
+  );
+}
+
+function NameField({ id }: { id: string }) {
+  return (
+    <Field
+      label={`Name of user ${id}`}
+      hint="Type, then open the other user. The field starts empty."
+    >
+      <Input />
+    </Field>
+  );
+}
+
+function RouteIdDemo() {
+  const [id, setId] = useState('7');
+  return (
+    <div className="flex flex-col gap-3">
+      <FilterButtons
+        label="User"
+        options={[
+          { value: '7', label: 'User 7' },
+          { value: '8', label: 'User 8' },
+        ]}
+        value={id}
+        onChange={setId}
+      />
+      <Routes location={`/users/${id}`}>
+        <Route
+          path="/users/:id"
+          element={<RouteId>{(routeId) => <NameField id={routeId} />}</RouteId>}
+        />
+      </Routes>
+    </div>
+  );
+}
+
 export const componentDemos: {
   name: string;
   icon: LucideIcon;
@@ -410,5 +563,9 @@ export const componentDemos: {
   { name: 'action-icon and icon-button', icon: ShapesIcon, render: ActionIconDemo },
   { name: 'status', icon: BadgeCheckIcon, render: StatusDemo },
   { name: 'show-more', icon: ListPlusIcon, render: ShowMoreDemo },
+  { name: 'search-input and native-select', icon: TextSearchIcon, render: SearchInputDemo },
+  { name: 'detail-list', icon: ListIcon, render: DetailListDemo },
+  { name: 'delete-button', icon: Trash2Icon, render: DeleteButtonDemo },
+  { name: 'route-id', icon: FingerprintIcon, render: RouteIdDemo },
   { name: 'class-names', icon: CodeIcon, render: ClassNamesDemo },
 ];
