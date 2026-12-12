@@ -1,0 +1,4 @@
+{
+  "extends": "@yama6a/reactkit/config/tsconfig/vite.json",
+  "include": ["."]
+}
