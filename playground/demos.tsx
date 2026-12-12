@@ -86,6 +86,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@yama6a/reactkit/ui/select';
+import { MarkdownView } from '@yama6a/reactkit/markdown';
 import { Separator } from '@yama6a/reactkit/ui/separator';
 import {
   Sheet,
@@ -110,6 +111,7 @@ import {
   CommandIcon,
   CreditCardIcon,
   EllipsisIcon,
+  FileTextIcon,
   FolderTreeIcon,
   GaugeIcon,
   InfoIcon,
@@ -525,6 +527,22 @@ function ChartDemo() {
   );
 }
 
+const REPORT = `## Root cause
+
+The **crawler** of SEB timed out after 30 s. See [the run log](https://example.com/runs/42).
+
+- Retried 3 times
+- Last answer: \`503 Service Unavailable\`
+
+| Bank | Rate |
+| ---- | ---- |
+| SEB  | 2.5  |
+`;
+
+function MarkdownDemo() {
+  return <MarkdownView source={REPORT} />;
+}
+
 function SidebarDemo() {
   return (
     <p className="text-sm text-muted-foreground">
@@ -561,4 +579,5 @@ export const demos: { name: string; icon: LucideIcon; render: ComponentType }[] 
   { name: 'sonner', icon: BellIcon, render: SonnerDemo },
   { name: 'chart', icon: BarChart3Icon, render: ChartDemo },
   { name: 'sidebar', icon: PanelLeftIcon, render: SidebarDemo },
+  { name: 'markdown', icon: FileTextIcon, render: MarkdownDemo },
 ];

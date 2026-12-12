@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { Toaster as Sonner, type ToasterProps } from 'sonner';
 
-import { useIsMobile } from './use-mobile.js';
+import { useIsMobile } from '../hooks/use-media-query.js';
 
 function Toaster({ ...props }: ToasterProps) {
   const isMobile = useIsMobile();

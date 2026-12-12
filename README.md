@@ -1,6 +1,6 @@
 # reactkit
 
-React code that the yama6a frontends share. Today it holds the ESLint, Prettier and TypeScript configs, the Tailwind theme, the text tables and the shadcn primitives. The API client, auth, the app shell and the SEO helpers follow.
+React code that the yama6a frontends share. Today it holds the ESLint, Prettier and TypeScript configs, the Tailwind theme, the text tables, the shadcn primitives, the formatting functions, the shared hooks, the API clients and the Markdown renderers. Auth, the app shell and the SEO helpers follow.
 
 ## Install
 
@@ -21,6 +21,14 @@ npm install @yama6a/reactkit
 | `@yama6a/reactkit/locale`                    | `LocaleProvider` and `useKitText()`, the English, German and Swedish texts of the reactkit components               |
 | `@yama6a/reactkit/ui/<name>`                 | one shadcn primitive per file, such as `ui/button` or `ui/dialog`                                                   |
 | `@yama6a/reactkit/ui/cn`                     | `cn()`, which joins class names with clsx and resolves Tailwind conflicts with tailwind-merge                       |
+| `@yama6a/reactkit/format`                    | numbers, percent, currency, file sizes, durations, dates and relative time in the language of a locale              |
+| `@yama6a/reactkit/hooks`                     | `useLoad`, `useLoadMore`, `useAction`, `usePolling`, `usePageTitle` and the media query hooks                       |
+| `@yama6a/reactkit/hooks/url-params`          | `useUrlParam` and `useChoiceParam`, which keep a filter in the address with react-router                            |
+| `@yama6a/reactkit/api`                       | `createClient`, the browser client of an app API, plus `ApiError`, `apiPath`, `withQuery` and `saveFile`            |
+| `@yama6a/reactkit/api/server`                | `createServerClient`, the client of a Next.js server render, plus `ApiError`, `apiPath` and `withQuery`             |
+| `@yama6a/reactkit/api/mock`                  | `isMockMode` and `findFixture` for the mock mode of a data site                                                     |
+| `@yama6a/reactkit/markdown`                  | `MarkdownView`, a React component for Markdown that a person or a model wrote                                       |
+| `@yama6a/reactkit/markdown/server`           | `renderMarkdown`, which turns an article body into sanitized HTML on the server                                     |
 
 ## config
 
@@ -157,6 +165,7 @@ import { LocaleProvider } from '@yama6a/reactkit/locale';
 - `locale` is `'en'`, `'de'` or `'sv'`.
 - `useKitText()` returns the table of the current locale, for an app component that needs the same words.
 - `LocaleProvider` is a client component. A Next.js layout renders it around its children.
+- `format` and the error texts of `api` take the locale as an argument, because they run outside React.
 
 ## ui
 
@@ -182,6 +191,113 @@ import { cn } from '@yama6a/reactkit/ui/cn';
 - Tooltips need one `TooltipProvider` around the app, as in Radix.
 - `DrawerContent` keeps `data-vaul-drawer` and a handle with `data-testid="drawer-handle"`. bolan-fe e2e tests select them.
 - `button`, `badge`, `card`, `input`, `textarea` and `skeleton` have no `"use client"`, so a server component renders them as server code. Every other module starts with `"use client"`.
+
+## format
+
+```ts
+import { formatCurrency, formatPercent } from '@yama6a/reactkit/format';
+
+formatPercent('sv', 2.6, { minimumFractionDigits: 2, maximumFractionDigits: 4 }); // 2,60 %
+formatCurrency('sv', 1150000, 'SEK', { maximumFractionDigits: 0 }); // 1 150 000 kr
+```
+
+- Every function takes the locale first: `'en'`, `'de'` or `'sv'`. They map to `en-GB`, `de-DE` and `sv-SE`.
+- Each function joins a number and its unit with a no-break space, so `2,5 %` never wraps on a phone. A test writes the no-break space as the escape `\u00a0`.
+- `formatPercent` takes a value in percent: 2.5 shows as 2.5 %, not 250 %.
+- `formatCurrency` takes an ISO 4217 code. Intl places the symbol, so SEK shows as `1 150 000 kr` in Swedish and `kr 1,150,000` in English.
+- `formatDay` and `formatShortDay` take a bare day such as `2026-12-09` and keep that day in every time zone.
+- `formatTime` and `formatClock` use the time zone of the browser. `formatDate` takes a time zone, because a server render runs in UTC: pass `Europe/Stockholm` for Swedish readers.
+- `formatRelative(locale, iso, now)` names the largest whole unit, such as "3 hours ago". Under 45 seconds it says "just now" from the `locale` table.
+- No module has `"use client"`, so a server component calls them.
+- Domain formats stay in the app, such as a rate range or an interest rate with 2 to 4 decimals.
+
+## hooks
+
+```ts
+import { useLoad, usePolling } from '@yama6a/reactkit/hooks';
+
+const loaded = useLoad(() => api.getRun(id), [id]);
+usePolling(() => void loaded.reload(), 3000, loaded.data?.running ?? false);
+```
+
+| Hook                                     | What it does                                                                                                   |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `useLoad(load, deps)`                    | runs `load` on mount and on each change of `deps`. It drops an answer that a newer load replaced               |
+| `useLoadMore(load, deps, keyOf)`         | `useLoad` for a list of pages of `{ items, total }`. `more()` appends the next page and drops repeated rows    |
+| `useAction()`                            | `run(work, onDone)` with a `busy` flag. It drops a failure of `work`, because the API client already showed it |
+| `usePolling(poll, intervalMs, active)`   | calls `poll` every `intervalMs` while `active` and the tab is visible. Returns the time of the latest tick     |
+| `usePageTitle(page, appName)`            | sets the tab title to `page - appName`, and back to `appName` on unmount. `null` leaves the title alone        |
+| `useIsMobile()`                          | true below 768 px, where the sidebar turns into a sheet                                                        |
+| `useBelowWidth(px)`, `useIsTouch()`      | true below a width, true for a coarse pointer such as a finger. Both are false in a server render              |
+| `useUrlParam(key)`                       | a free text in the address, such as a search field. From `hooks/url-params`                                    |
+| `useChoiceParam(key, allowed, fallback)` | one value of a list in the address. A value outside the list reads as `fallback`. From `hooks/url-params`      |
+
+- `useLoad` and `useLoadMore` take a deps list. Set `'react-hooks/exhaustive-deps': ['warn', { additionalHooks: '^useLoad(More)?$' }]` in the app's ESLint config, so the lint rule checks each call site.
+- `hooks/url-params` imports `react-router-dom`. It is the only module that needs it, so a Next.js app never loads it.
+
+## api
+
+```ts
+// src/app/api.ts
+import { createClient } from '@yama6a/reactkit/api';
+
+export const client = createClient({
+  baseUrl: `${import.meta.env.VITE_API_BASE_URL}/api`,
+  auth: 'bearer',
+  tokenKey: 'shop.sessionToken',
+  locale: 'de',
+  onUnauthorized: () => window.dispatchEvent(new Event('shop:unauthorized')),
+  explain: (_, problem) =>
+    problem?.code === 'exports_busy' ? 'Gerade laufen zu viele Exporte.' : undefined,
+});
+```
+
+- `auth: 'bearer'` sends `Authorization: Bearer` with the token in `localStorage` under `tokenKey`. A 401 clears the token, then calls `onUnauthorized`.
+- `auth: 'cookie'` sends `credentials: 'include'`. The SSO gate refreshes the cookie on a page request, so a 401 reloads the page once per tab session. A second 401 calls `onUnauthorized`.
+- Every failure rejects with an `ApiError` that carries `status` and the RFC 9457 `problem`. Status 0 means no answer arrived.
+- A failure shows a sonner toast with the error text, unless the call passes `quiet: true`. The app renders one `Toaster` from `ui/sonner`.
+- The error text comes from the app's `explain` first, for its problem codes. Without a match it comes from the status, in the language of `locale`. No text ever shows the problem `detail`, because gokit writes it for a log.
+- `request` sends a JSON body, or a `FormData` body as it is. `text: true` returns a text/plain answer. `headers` adds headers, such as an `Idempotency-Key`.
+- `download` returns a Blob, and `saveFile(blob, name)` saves it. A link cannot carry the bearer header, so a file download goes this way.
+- `upload` sends a `FormData` with XMLHttpRequest and reports progress through `onProgress`.
+- `authHeaders()` signs a fetch outside the client, such as a media request.
+- `apiPath<GetUserData>('/v1/users/{id}', { id })` fills the path marks. The generated `*Data` type of the operation makes a wrong path fail the typecheck.
+- `./api` imports `sonner`. Install it in an app that imports `./api`.
+
+### Server client
+
+```ts
+// src/api/client.ts of a Next.js data site
+import { createServerClient } from '@yama6a/reactkit/api/server';
+import { FIXTURES } from '@/mocks/fixtures';
+
+export const api = createServerClient({ baseUrl: apiUrl, fixtures: FIXTURES });
+```
+
+- `get`, `getOrNull` and `getFile` send a GET without cookies. Each gives up after 10 s and never retries.
+- React `cache` shares one `get` per path inside a render. The timeout signal turns off the fetch memoization of Next.js.
+- `baseUrl` is a function, because the API host differs between `next build`, the server and mock mode.
+- `revalidate` sets `next.revalidate` on each fetch. Without it the page's own `revalidate` decides. A lower value on a fetch lowers the interval of the whole route.
+- `./api/server` imports neither `sonner` nor `next`.
+
+### Mock mode
+
+- `isMockMode()` is true when `NEXT_PUBLIC_USE_MOCK_DATA` is `true`. The CI build and Playwright set it.
+- In mock mode the server client answers each `get` from `fixtures`, keyed by a path of the spec such as `/api/v1/news/{slug}`. A fixture is a value, or a function of `{ params, query }`. No match, or a function that returns `undefined`, answers 404. `getFile` answers `null`.
+- `findFixture(fixtures, path)` is the same lookup, for a mock answer outside the server client.
+
+## markdown
+
+| Import            | Runs in            | Use it for                                                              |
+| ----------------- | ------------------ | ----------------------------------------------------------------------- |
+| `markdown`        | browser and server | `<MarkdownView source={report} />`, text that a person or a model wrote |
+| `markdown/server` | server only        | `renderMarkdown(source, options)`, an article body of a public site     |
+
+- `MarkdownView` drops raw HTML. Only http and https links work, and each opens in a new tab. It renders GitHub tables and task lists.
+- `renderMarkdown` returns HTML for `dangerouslySetInnerHTML`. It shows raw HTML as text, and keeps only the tags of an article. A link keeps only an http, https, mailto or site-relative target. A `#` heading becomes an h2, because the page title is the h1.
+- `siteUrl` names the own site. A link to another host gets `rel="noopener noreferrer"`. The host with and without `www.` counts as the same.
+- No image renders unless `imageResolver(src, alt)` returns `{ src, width, height, className }` for it. bolan-fe resolves `![SEB](bank:seb)` to a bank logo this way.
+- `markdown/server` pulls `marked` and `sanitize-html`. A Vite app imports only `markdown`, so its bundle holds neither.
 
 ## Releases
 
