@@ -19,4 +19,22 @@ describe('Sheet', () => {
     expect(sheet.getAttribute('data-side')).toBe('left');
     expect(screen.getByRole('button', { name: 'Schließen' })).toBeTruthy();
   });
+
+  it.each([
+    ['left', undefined, ['w-3/4', 'sm:max-w-sm']],
+    ['right', 'w-72 sm:max-w-md', ['w-72', 'sm:max-w-md']],
+    ['bottom', undefined, []],
+  ] as const)('on the %s side with class %s has the width classes %j', (side, className, want) => {
+    render(
+      <Sheet open>
+        <SheetContent side={side} className={className}>
+          <SheetTitle>Filter</SheetTitle>
+          <SheetDescription>Narrows the list.</SheetDescription>
+        </SheetContent>
+      </Sheet>,
+    );
+    const classes = screen.getByRole('dialog').className.split(' ');
+
+    expect(classes.filter((c) => /^(sm:)?(max-)?w-/.test(c))).toEqual(want);
+  });
 });

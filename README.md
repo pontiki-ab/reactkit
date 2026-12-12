@@ -29,7 +29,7 @@ npm install @yama6a/reactkit
 | `@yama6a/reactkit/api/server`                | `createServerClient`, the client of a Next.js server render, plus `ApiError`, `apiPath` and `withQuery`             |
 | `@yama6a/reactkit/api/mock`                  | `isMockMode` and `findFixture` for the mock mode of a data site                                                     |
 | `@yama6a/reactkit/auth`                      | `LoginPage`, `RequireToken`, `useSignOut`, `createSession` and the return path of the Google sign-in                |
-| `@yama6a/reactkit/shell`                     | `AppShell`, `SidebarNav`, `TopBar`, `UserMenu`, `ThemeMenu`, `NotFoundPage`, `ErrorBoundary`                        |
+| `@yama6a/reactkit/shell`                     | `AppShell`, `SidebarNav`, `TopBar`, `UserMenu`, `SignOutRow`, `ThemeMenu`, `NotFoundPage`, `ErrorBoundary`          |
 | `@yama6a/reactkit/markdown`                  | `MarkdownView`, a React component for Markdown that a person or a model wrote                                       |
 | `@yama6a/reactkit/markdown/server`           | `renderMarkdown`, which turns an article body into sanitized HTML on the server                                     |
 | `@yama6a/reactkit/seo`                       | `createSeo` for the page metadata and sitemap, `robots`, the JSON-LD builders, `JsonLd` and `rssFeed`               |
@@ -83,6 +83,18 @@ export default defineConfig(next());
   ```
 
 - A later config that sets `no-restricted-imports` for the same files replaces the feature rule. ESLint does not merge two settings of one rule.
+- `restrict` takes more `paths` and `patterns` of `no-restricted-imports`, and adds them to every rule that `featureBoundaries` returns. So a feature file keeps an app rule such as this one of a Wails app:
+
+  ```js
+  featureBoundaries(PAGES, {
+    restrict: {
+      paths: [{ name: '@wailsio/runtime', message: 'Only backend/ imports the Wails runtime.' }],
+      patterns: [{ regex: '(^|/)bindings/', message: 'Only backend/ imports the bindings.' }],
+    },
+  });
+  ```
+
+- A pattern in `restrict` is an object with `group` or `regex`. ESLint refuses a mix of string and object patterns, and the feature rule is an object.
 
 ### Prettier
 
@@ -203,12 +215,14 @@ import { cn } from '@yama6a/reactkit/ui/cn';
 - `Button` takes `loading`. It disables the button and shows a spinner. With `asChild` it only sets `aria-disabled`, because a slot takes one child.
 - `Badge` takes the tone variants `neutral`, `info`, `success`, `warning`, `danger` and `violet`.
 - An SVG inside `Button`, a menu item, a select item, a command item or a tab gets the icon size, unless its class sets `size-`, `w-` or `h-`. So a flag with `h-3.5 w-auto` keeps its own shape. The rule ignores the `width` and `height` attributes, because lucide sets both on every icon.
+- `ui/tabs-variants` holds `tabsClass`, `tabsListVariants` and `tabsTriggerClass`, the classes of `ui/tabs`. It has no `"use client"`, so a server component styles a row of tab links with them. The row sits in an element with `tabsClass` and `data-orientation="horizontal"`. The open tab carries `data-active`.
+- `SheetContent` on the left or right is 3/4 of the screen wide, and at most `max-w-sm` from 640 px. A width class of the caller, such as `w-72` or `sm:max-w-md`, replaces that default.
 - `Textarea` grows with its text. With `rows` it keeps the height of those rows.
 - A vertical `Separator` stretches to the height of its row. With an `h-` class, such as `h-5`, the `align-items` of the row places it.
 - `Toaster` sits top center below 768 px and bottom right above. Its close button has a 44 px touch target. Pass the app's colour theme as `theme`.
 - Tooltips need one `TooltipProvider` around the app, as in Radix. `TooltipContent` stacks its children as lines of text. Inside it, `text-muted-foreground` is the tooltip text colour at 70 %.
 - `DrawerContent` keeps `data-vaul-drawer` and a handle with `data-testid="drawer-handle"`. bolan-fe e2e tests select them.
-- `button`, `badge`, `card`, `input`, `textarea` and `skeleton` have no `"use client"`, so a server component renders them as server code. Every other module starts with `"use client"`.
+- `button`, `badge`, `card`, `input`, `textarea`, `skeleton` and `tabs-variants` have no `"use client"`, so a server component renders them as server code. Every other module starts with `"use client"`.
 
 ## components
 
@@ -284,6 +298,7 @@ declare module '@yama6a/reactkit/components/action-icon' {
 ```
 
 - Render `<ActionIconsProvider icons={APP_ACTION_ICONS}>` once around the app. The type check then accepts `action="signOut"` in `ActionIcon`, `IconButton` and the `confirmAction` of `ConfirmDialog`.
+- A test renders a page without the provider. Pass the same map to `setupDom({ actionIcons: APP_ACTION_ICONS })`, so the app's own actions show there too.
 - An app with only the core actions needs neither the provider nor the `declare module` block.
 
 ## format
@@ -296,7 +311,8 @@ formatCurrency('sv', 1150000, 'SEK', { maximumFractionDigits: 0 }); // 1 150 000
 ```
 
 - Every function takes the locale first: `'en'`, `'de'` or `'sv'`. They map to `en-GB`, `de-DE` and `sv-SE`.
-- Each function joins a number and its unit with a no-break space, so `2,5 %` never wraps on a phone. A test writes the no-break space as the escape `\u00a0`.
+- Each function joins a number and its unit with a no-break space, so `2,5 %` never wraps on a phone. A test that compares the string writes the no-break space as the escape `\u00a0`.
+- A Testing Library query such as `getByText` turns every run of whitespace into one plain space, the no-break space too. So a test writes `getByText('2 kB')` with a plain space.
 - `formatPercent` takes a value in percent: 2.5 shows as 2.5 %, not 250 %.
 - `formatCurrency` takes an ISO 4217 code. Intl places the symbol, so SEK shows as `1 150 000 kr` in Swedish and `kr 1,150,000` in English.
 - `formatDay` and `formatShortDay` take a bare day such as `2026-12-09` and keep that day in every time zone.
@@ -463,6 +479,7 @@ export function Layout() {
 | `SidebarNav`                             | the main menu from `groups` of `NavGroup { label?, items }`. A `NavItem` is `{ path, label, icon, badge? }`                                    |
 | `TopBar`                                 | the sidebar button, the `title`, and `actions` at the right end                                                                                |
 | `UserMenu`                               | the person in the sidebar footer. `children` are menu items above Sign out. `detail` adds a line, such as the role                             |
+| `SignOutRow`                             | a sidebar footer row with Sign out alone, for an app whose API names no signed-in person. It takes `onSignOut`                                 |
 | `ThemeMenu`, `ThemeMenuItems`            | the choice light, dark or system. `ThemeMenu` is a sidebar row of its own. `ThemeMenuItems` goes inside a `UserMenu`                           |
 | `useTheme(key)`, `setTheme(key, choice)` | the theme store under a localStorage key. It sets the class `dark` on `<html>`                                                                 |
 | `NotFoundPage`                           | the page of the route `*`, with a link to `/`. `appName` names the app in the tab                                                              |
@@ -494,6 +511,8 @@ export function Layout() {
 | `markdown/server` | server only        | `renderMarkdown(source, options)`, an article body of a public site     |
 
 - `MarkdownView` drops raw HTML. Only http and https links work, and each opens in a new tab. It renders GitHub tables and task lists.
+- `onLinkClick(href)` opens a link in place of the new tab. The link then has no `target="_blank"`. A Wails window cannot open a new tab, so a desktop app passes a function that opens the system browser. Only a client component can pass it.
+- `skipImages` drops each image with its alt text. Use it where the CSP blocks the image hosts, so no image shows broken.
 - `renderMarkdown` returns HTML for `dangerouslySetInnerHTML`. It shows raw HTML as text, and keeps only the tags of an article. A link keeps only an http, https, mailto or site-relative target. A `#` heading becomes an h2, because the page title is the h1.
 - `siteUrl` names the own site. A link to another host gets `rel="noopener noreferrer"`. The host with and without `www.` counts as the same.
 - No image renders unless `imageResolver(src, alt)` returns `{ src, width, height, className }` for it. bolan-fe resolves `![SEB](bank:seb)` to a bank logo this way.
@@ -693,8 +712,9 @@ import { LegalPage } from '@yama6a/reactkit/legal';
 ```ts
 // src/test/setup.ts, the setupFiles entry of vitest
 import { setupDom } from '@yama6a/reactkit/testing';
+import { APP_ACTION_ICONS } from '../shared/actionIcons';
 
-setupDom({ tokenKey: 'shop.sessionToken' });
+setupDom({ tokenKey: 'shop.sessionToken', actionIcons: APP_ACTION_ICONS });
 ```
 
 `setupDom` does this for every test file:
@@ -703,6 +723,7 @@ setupDom({ tokenKey: 'shop.sessionToken' });
 | ----------- | ----------------------------------------------------------------------------------------------------------- |
 | once        | brings `localStorage` and `sessionStorage` onto `globalThis`, which vitest 5 leaves undefined under jsdom   |
 | once        | stubs `matchMedia`, `ResizeObserver`, `scrollIntoView` and the pointer capture methods, which jsdom lacks   |
+| before all  | adds `actionIcons` to `ACTION_ICONS`, when given. `ActionIcon` outside a provider then shows them           |
 | before each | stores `test-token` under `tokenKey`, when given                                                            |
 | before each | answers every `fetch` with a 404 problem, so no test calls the network. A test that stubs fetch replaces it |
 | after each  | unmounts the testing-library render, resets `FakeXhr`, clears both storages and turns off fake timers       |
@@ -721,6 +742,7 @@ setupDom({ tokenKey: 'shop.sessionToken' });
 
 - A route key of `mockRoutes` and the path of `requestsTo` leave out a leading `/api`, so they read as the paths in the spec: `GET /v1/users` matches `https://api.example.com/api/v1/users`.
 - A request without a method reports `GET`, as fetch sends it.
+- `sentRequest`, `sentRequests` and `requestsTo` take the type of the body, such as `sentRequest<{ id: string }>(fetchMock).body.id`. They do not check it.
 - Install `vitest` and `@testing-library/react`. `testing/router` also needs `react-router-dom`.
 
 ## mocks
@@ -728,17 +750,25 @@ setupDom({ tokenKey: 'shop.sessionToken' });
 The msw responders for the handlers of a mock API, and the start of the mock mode:
 
 ```ts
+// src/mocks/start.ts
+import { startMocks } from '@yama6a/reactkit/mocks';
+import { network } from 'virtual:msw';
+import { client } from '../app/api';
+import { handlers } from './handlers';
+
+export function startMockApi(): Promise<void> {
+  return startMocks({ network, handlers, tokens: client, keepPaths: ['/login'] });
+}
+
 // src/main.tsx
 if (import.meta.env.VITE_MOCK === '1') {
-  const { network } = await import('virtual:msw');
-  const { startMocks } = await import('@yama6a/reactkit/mocks');
-  const { handlers } = await import('./mocks/handlers');
-  const { client } = await import('./app/api');
-  await startMocks({ network, handlers, tokens: client, keepPaths: ['/login'] });
+  const { startMockApi } = await import('./mocks/start');
+  await startMockApi();
 }
 ```
 
 - The app passes `network` from `virtual:msw`, because only the `msw/vite` plugin in the app resolves that module.
+- Only `src/mocks/start.ts` imports `virtual:msw`. Vite resolves every import of `main.tsx`, a dynamic one too. A plain `npm run dev` has no msw plugin, so an import of `virtual:msw` in `main.tsx` fails it.
 - `startMocks` stores `mock-token` in `tokens`, the bearer client of the app, when no token is stored. So a mock run skips the sign-in. On a path in `keepPaths` it stores none. A cookie app passes no `tokens`.
 - `problem(status, detail, code?)` answers an RFC 9457 problem with the title of the status. `notFound()` and `conflict(detail, code?)` are short forms.
 - `page(items, url)` answers the page that `offset` and `limit` ask for, with `total`. `limit` defaults to 50. `listAll(items)` answers every item in the same shape.

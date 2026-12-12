@@ -50,26 +50,42 @@ export function next(): Linter.Config[] {
   );
 }
 
+// RestrictedImports holds more entries of no-restricted-imports, such as the Wails bindings that only
+// one folder may import. A pattern is an object, because ESLint refuses a mix of string and object
+// patterns.
+export interface RestrictedImports {
+  paths?: (string | { name: string; message?: string; importNames?: string[] })[];
+  patterns?: { group?: string[]; regex?: string; message?: string; importNames?: string[] }[];
+}
+
 export interface FeatureBoundaryOptions {
   root?: string;
   appImports?: string[];
   allow?: Record<string, string[]>;
+  // restrict goes into every rule, because ESLint keeps only one setting of a rule per file.
+  restrict?: RestrictedImports;
 }
 
 const TEST_FILES = ['**/*.test.ts', '**/*.test.tsx'];
 
-function importRule(forbidden: string[], appImports: string[]): Linter.RulesRecord {
+function importRule(
+  forbidden: string[],
+  appImports: string[],
+  restrict: RestrictedImports,
+): Linter.RulesRecord {
   const folders = forbidden.length > 0 ? [`(^|/)(${forbidden.join('|')})/`] : [];
   const app = `(^|/)app/(?!(${appImports.join('|')})(/|$))`;
   return {
     'no-restricted-imports': [
       'error',
       {
+        ...(restrict.paths && { paths: restrict.paths }),
         patterns: [
           {
             regex: [...folders, app].join('|'),
             message: `A feature imports only the features it may use, no mocks/ file outside a test, and from app/ only ${appImports.join(', ')}.`,
           },
+          ...(restrict.patterns ?? []),
         ],
       },
     ],
@@ -78,7 +94,12 @@ function importRule(forbidden: string[], appImports: string[]): Linter.RulesReco
 
 export function featureBoundaries(
   features: string[],
-  { root = 'src', appImports = ['session'], allow = {} }: FeatureBoundaryOptions = {},
+  {
+    root = 'src',
+    appImports = ['session'],
+    allow = {},
+    restrict = {},
+  }: FeatureBoundaryOptions = {},
 ): Linter.Config[] {
   return features.flatMap((feature) => {
     const dir = `${root}/${feature}`;
@@ -87,10 +108,13 @@ export function featureBoundaries(
       {
         files: [`${dir}/**`],
         ignores: TEST_FILES,
-        rules: importRule(['mocks', ...others], appImports),
+        rules: importRule(['mocks', ...others], appImports, restrict),
       },
       // A test may read the fixtures in mocks/.
-      { files: TEST_FILES.map((test) => `${dir}/${test}`), rules: importRule(others, appImports) },
+      {
+        files: TEST_FILES.map((test) => `${dir}/${test}`),
+        rules: importRule(others, appImports, restrict),
+      },
     ];
   });
 }

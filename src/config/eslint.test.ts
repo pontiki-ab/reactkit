@@ -74,4 +74,24 @@ describe('featureBoundaries', () => {
   ])('with allow: %s imports %s, blocked %s', (file, source, want) => {
     expect(blocked(site, allowed, file, source)).toBe(want);
   });
+
+  const desktop = ['signin', 'settings'];
+  const wails = {
+    restrict: {
+      paths: [{ name: '@wailsio/runtime', message: 'Only backend/ imports the Wails runtime.' }],
+      patterns: [{ regex: '(^|/)bindings/', message: 'Only backend/ imports the bindings.' }],
+    },
+  };
+
+  it.each([
+    ['src/signin/SignIn.tsx', '@wailsio/runtime', true],
+    ['src/signin/SignIn.tsx', '../../bindings/app', true],
+    ['src/signin/SignIn.tsx', '@/settings/form', true],
+    ['src/signin/SignIn.tsx', '@/mocks/user', true],
+    ['src/signin/SignIn.tsx', '@/shared/ui', false],
+    ['src/signin/SignIn.test.tsx', '@wailsio/runtime', true],
+    ['src/signin/SignIn.test.tsx', '@/mocks/user', false],
+  ])('with restrict: %s imports %s, blocked %s', (file, source, want) => {
+    expect(blocked(desktop, wails, file, source)).toBe(want);
+  });
 });

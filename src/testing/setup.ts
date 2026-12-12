@@ -1,5 +1,6 @@
 import { cleanup } from '@testing-library/react';
-import { afterEach, beforeEach, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, vi } from 'vitest';
+import type { ActionIcons } from '../components/action-icon.js';
 import { mockFetch, problemResponse } from './fetch.js';
 import { FakeXhr } from './xhr.js';
 
@@ -7,12 +8,24 @@ export interface SetupDomOptions {
   // tokenKey is the localStorage key of the session token. Each test starts signed in with the token
   // test-token.
   tokenKey?: string;
+  // actionIcons is the map of the app's ActionIconsProvider. A test renders a page without the
+  // provider, and ActionIcon then still finds the app's own actions.
+  actionIcons?: ActionIcons;
 }
 
 // setupDom prepares jsdom for the tests of an app. Call it once in the setup file of vitest.
-export function setupDom({ tokenKey }: SetupDomOptions = {}) {
+export function setupDom({ tokenKey, actionIcons }: SetupDomOptions = {}) {
   bridgeStorage();
   stubBrowserApis();
+
+  if (actionIcons) {
+    // ACTION_ICONS is the default of the provider context. The import waits for this option, because
+    // it loads lucide-react, an optional peer.
+    beforeAll(async () => {
+      const { ACTION_ICONS } = await import('../components/action-icon.js');
+      Object.assign(ACTION_ICONS, actionIcons);
+    });
+  }
 
   beforeEach(() => {
     if (tokenKey) localStorage.setItem(tokenKey, 'test-token');
