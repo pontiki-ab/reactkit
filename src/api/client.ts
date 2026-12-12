@@ -58,11 +58,16 @@ export interface Client {
   authHeaders(): Record<string, string>;
 }
 
-export interface BearerClient extends Client {
+// TokenStore keeps the session token in localStorage. subscribe calls the listener after each
+// setToken and clearToken, so a component can follow the sign-in state.
+export interface TokenStore {
   getToken(): string | null;
   setToken(token: string): void;
   clearToken(): void;
+  subscribe(listener: () => void): () => void;
 }
+
+export interface BearerClient extends Client, TokenStore {}
 
 export function createClient(options: BearerClientOptions): BearerClient;
 export function createClient(options: CookieClientOptions): Client;
@@ -71,12 +76,23 @@ export function createClient(options: BearerClientOptions | CookieClientOptions)
   const tokenKey = options.auth === 'bearer' ? options.tokenKey : null;
   const cookie = options.auth === 'cookie';
 
+  const listeners = new Set<() => void>();
   const getToken = () => (tokenKey === null ? null : localStorage.getItem(tokenKey));
   const setToken = (token: string) => {
-    if (tokenKey !== null) localStorage.setItem(tokenKey, token);
+    if (tokenKey === null) return;
+    localStorage.setItem(tokenKey, token);
+    listeners.forEach((listener) => listener());
   };
   const clearToken = () => {
-    if (tokenKey !== null) localStorage.removeItem(tokenKey);
+    if (tokenKey === null) return;
+    localStorage.removeItem(tokenKey);
+    listeners.forEach((listener) => listener());
+  };
+  const subscribe = (listener: () => void) => {
+    listeners.add(listener);
+    return () => {
+      listeners.delete(listener);
+    };
   };
 
   function authHeaders(): Record<string, string> {
@@ -183,5 +199,5 @@ export function createClient(options: BearerClientOptions | CookieClientOptions)
     });
   }
 
-  return { request, download, upload, authHeaders, getToken, setToken, clearToken };
+  return { request, download, upload, authHeaders, getToken, setToken, clearToken, subscribe };
 }

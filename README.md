@@ -1,6 +1,6 @@
 # reactkit
 
-React code that the yama6a frontends share. Today it holds the ESLint, Prettier and TypeScript configs, the Tailwind theme, the text tables, the shadcn primitives, the formatting functions, the shared hooks, the API clients and the Markdown renderers. Auth, the app shell and the SEO helpers follow.
+React code that the yama6a frontends share. Today it holds the ESLint, Prettier and TypeScript configs, the Tailwind theme, the text tables, the shadcn primitives, the formatting functions, the shared hooks, the API clients, the Google sign-in, the app shell of a single-page app and the Markdown renderers. The SEO helpers follow.
 
 ## Install
 
@@ -27,6 +27,8 @@ npm install @yama6a/reactkit
 | `@yama6a/reactkit/api`                       | `createClient`, the browser client of an app API, plus `ApiError`, `apiPath`, `withQuery` and `saveFile`            |
 | `@yama6a/reactkit/api/server`                | `createServerClient`, the client of a Next.js server render, plus `ApiError`, `apiPath` and `withQuery`             |
 | `@yama6a/reactkit/api/mock`                  | `isMockMode` and `findFixture` for the mock mode of a data site                                                     |
+| `@yama6a/reactkit/auth`                      | `LoginPage`, `RequireToken`, `useSignOut`, `createSession` and the return path of the Google sign-in                |
+| `@yama6a/reactkit/shell`                     | `AppShell`, `SidebarNav`, `TopBar`, `UserMenu`, `ThemeMenu`, `NotFoundPage`, `ErrorBoundary`                        |
 | `@yama6a/reactkit/markdown`                  | `MarkdownView`, a React component for Markdown that a person or a model wrote                                       |
 | `@yama6a/reactkit/markdown/server`           | `renderMarkdown`, which turns an article body into sanitized HTML on the server                                     |
 
@@ -165,7 +167,7 @@ import { LocaleProvider } from '@yama6a/reactkit/locale';
 ```
 
 - `locale` is `'en'`, `'de'` or `'sv'`.
-- `useKitText()` returns the table of the current locale, for an app component that needs the same words.
+- `useKitText()` returns the table of the current locale, for an app component that needs the same words. `useLocale()` returns the locale itself.
 - `LocaleProvider` is a client component. A Next.js layout renders it around its children.
 - `format` and the error texts of `api` take the locale as an argument, because they run outside React.
 
@@ -235,7 +237,7 @@ usePolling(() => void loaded.reload(), 3000, loaded.data?.running ?? false);
 | `useChoiceParam(key, allowed, fallback)` | one value of a list in the address. A value outside the list reads as `fallback`. From `hooks/url-params`      |
 
 - `useLoad` and `useLoadMore` take a deps list. Set `'react-hooks/exhaustive-deps': ['warn', { additionalHooks: '^useLoad(More)?$' }]` in the app's ESLint config, so the lint rule checks each call site.
-- `hooks/url-params` imports `react-router-dom`. It is the only module that needs it, so a Next.js app never loads it.
+- `hooks/url-params` imports `react-router-dom`, so a Next.js app never loads it. `auth` and `shell` need it too, and only single-page apps import them.
 
 ## api
 
@@ -255,6 +257,7 @@ export const client = createClient({
 ```
 
 - `auth: 'bearer'` sends `Authorization: Bearer` with the token in `localStorage` under `tokenKey`. A 401 clears the token, then calls `onUnauthorized`.
+- A bearer client is also the token store, a `TokenStore`: `getToken`, `setToken`, `clearToken` and `subscribe`. `auth` takes it as `tokens`.
 - `auth: 'cookie'` sends `credentials: 'include'`. The SSO gate refreshes the cookie on a page request, so a 401 reloads the page once per tab session. A second 401 calls `onUnauthorized`.
 - Every failure rejects with an `ApiError` that carries `status` and the RFC 9457 `problem`. Status 0 means no answer arrived.
 - A failure shows a sonner toast with the error text, unless the call passes `quiet: true`. The app renders one `Toaster` from `ui/sonner`.
@@ -287,6 +290,111 @@ export const api = createServerClient({ baseUrl: apiUrl, fixtures: FIXTURES });
 - `isMockMode()` is true when `NEXT_PUBLIC_USE_MOCK_DATA` is `true`. The CI build and Playwright set it.
 - In mock mode the server client answers each `get` from `fixtures`, keyed by a path of the spec such as `/api/v1/news/{slug}`. A fixture is a value, or a function of `{ params, query }`. No match, or a function that returns `undefined`, answers 404. `getFile` answers `null`.
 - `findFixture(fixtures, path)` is the same lookup, for a mock answer outside the server client.
+
+## auth
+
+The Google sign-in of an admin app or a web app. The API checks the Google ID token and answers with a session token.
+
+```tsx
+// src/App.tsx
+import { LoginPage, RequireToken } from '@yama6a/reactkit/auth';
+import { client } from './app/api';
+
+<Routes>
+  <Route
+    path="/login"
+    element={
+      <LoginPage
+        clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}
+        tokens={client}
+        signIn={(idToken) => api.signIn(idToken).then((session) => session.token)}
+        appName="Shop"
+        title="Shop admin"
+        refusalText={(e) =>
+          e instanceof ApiError && e.status === 403 ? 'Not on the team list.' : undefined
+        }
+      />
+    }
+  />
+  <Route element={<RequireToken tokens={client} />}>
+    <Route element={<Layout />}>{/* the pages */}</Route>
+  </Route>
+</Routes>;
+```
+
+| Export                                           | What it does                                                                                                                                |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `LoginPage`                                      | the Google button in the language of the `LocaleProvider`. It stores the token that `signIn` returns, then opens the remembered page or `/` |
+| `RequireToken`                                   | renders its children or the route `Outlet` while a token is stored. Otherwise it remembers the page and opens `/login`                      |
+| `useSignOut(tokens, endSession)`                 | returns a function that calls `endSession`, clears the token, stops the Google auto sign-in and opens `/login`                              |
+| `createSession<T>()`                             | `{ SessionProvider, useSession }` for the app's own session type. `useSession` throws outside the provider                                  |
+| `rememberReturnPath(path)`, `takeReturnPath()`   | the page to open after sign-in, in sessionStorage. `/login` is never remembered                                                             |
+| `loadGoogle({ clientId, locale, onCredential })` | loads the Google Identity Services script once per page and sets up the popup sign-in. `LoginPage` calls it                                 |
+
+- The client clears the token on a 401 and tells its subscribers. So `RequireToken` opens `/login` on the next render, with no event of the app's own.
+- The routes `/login` and `/` are fixed. Every app has them.
+- `RequireToken` sits outside the layout that loads the session, so the app asks for `/me` only with a token.
+- The CSP needs `https://accounts.google.com/gsi/client` in `script-src`, `https://accounts.google.com/gsi/style` in `style-src`, and `https://accounts.google.com/gsi/` in `frame-src` and `connect-src`.
+
+## shell
+
+The frame of a signed-in page in a single-page app: sidebar, top bar and page.
+
+```tsx
+// src/app/Layout.tsx
+import { AppShell, SidebarNav, ThemeMenuItems, TopBar, UserMenu } from '@yama6a/reactkit/shell';
+import { Sidebar, SidebarFooter, SidebarHeader, SidebarRail } from '@yama6a/reactkit/ui/sidebar';
+
+export function Layout() {
+  const { me, signOut } = useSession();
+  return (
+    <AppShell
+      topBar={<TopBar title="Shop" />}
+      sidebar={
+        <Sidebar collapsible="icon">
+          <SidebarHeader>{/* logo and name */}</SidebarHeader>
+          <SidebarNav groups={NAV} />
+          <SidebarFooter>
+            <UserMenu name={me.name} email={me.email} onSignOut={signOut}>
+              <ThemeMenuItems storageKey="shop.theme" />
+            </UserMenu>
+          </SidebarFooter>
+          <SidebarRail />
+        </Sidebar>
+      }
+    />
+  );
+}
+```
+
+| Export                                   | What it does                                                                                                                                   |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AppShell`                               | the skip link, `sidebar`, `topBar` and the page in one `main#main`. The page is `children` or the route `Outlet`. A lazy page shows a skeleton |
+| `SidebarNav`                             | the main menu from `groups` of `NavGroup { label?, items }`. A `NavItem` is `{ path, label, icon, badge? }`                                    |
+| `TopBar`                                 | the sidebar button, the `title`, and `actions` at the right end                                                                                |
+| `UserMenu`                               | the person in the sidebar footer. `children` are menu items above Sign out. `detail` adds a line, such as the role                             |
+| `ThemeMenu`, `ThemeMenuItems`            | the choice light, dark or system. `ThemeMenu` is a sidebar row of its own. `ThemeMenuItems` goes inside a `UserMenu`                           |
+| `useTheme(key)`, `setTheme(key, choice)` | the theme store under a localStorage key. It sets the class `dark` on `<html>`                                                                 |
+| `NotFoundPage`                           | the page of the route `*`, with a link to `/`. `appName` names the app in the tab                                                              |
+| `ErrorBoundary`                          | an error page with the message, Try again and Reload, in place of a render that threw                                                          |
+| `reloadOnPreloadError(key)`              | reloads the tab once when a page file of an older deploy is gone. A second failure within 10 s reaches the `ErrorBoundary`                     |
+
+- The item with the longest path that holds the page is active, so `/news/tags/7` marks News tags and not News. `/` is active only on `/`.
+- `AppShell` holds the `TooltipProvider` and the `SidebarProvider`.
+- `auth` and `shell` need the peers `react-router-dom`, `radix-ui` and `lucide-react`.
+- Call `reloadOnPreloadError('shop.reloadedOnPreloadError')` once in `main.tsx`, and put `ErrorBoundary` inside the `LocaleProvider` at the root.
+- The theme store needs a pre-paint script, so a dark page never flashes white. The CSP allows `script-src 'self'` only, so it is a file of the app, `public/theme.js`, loaded by `<script src="/theme.js"></script>` in the `<head>` of `index.html`. Use the storage key of `ThemeMenu`:
+
+  ```js
+  // Sets the dark class before the first paint, so a dark page never flashes white.
+  (function () {
+    var choice = localStorage.getItem('shop.theme');
+    var dark =
+      choice === 'dark' ||
+      (choice !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.classList.toggle('dark', dark);
+  })();
+  ```
 
 ## markdown
 
