@@ -1,0 +1,24 @@
+import { describe, expect, it } from 'vitest';
+import { setupDom } from './setup.js';
+
+// The setup file of the repo calls setupDom without a token key. This file adds one.
+setupDom({ tokenKey: 'test.sessionToken' });
+
+describe('setupDom', () => {
+  it('starts each test signed in', () => {
+    expect(localStorage.getItem('test.sessionToken')).toBe('test-token');
+  });
+
+  it('answers an unstubbed fetch with a 404 problem instead of calling the network', async () => {
+    const answer = await fetch('https://api.example.test/api/v1/me');
+
+    expect(answer.status).toBe(404);
+    await expect(answer.json()).resolves.toMatchObject({ detail: 'No stub.' });
+  });
+
+  it('stubs the browser APIs that jsdom lacks', () => {
+    expect(window.matchMedia('(max-width: 767px)').matches).toBe(false);
+    expect(typeof ResizeObserver).toBe('function');
+    expect(typeof Element.prototype.hasPointerCapture).toBe('function');
+  });
+});

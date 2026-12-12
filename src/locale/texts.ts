@@ -7,6 +7,9 @@ export interface KitText {
   sidebarDescription: string;
   sidebarToggle: string;
   justNow: string;
+  cancel: string;
+  loadFailed: string;
+  showMore: string;
   apiUnreachable: string;
   apiSessionEnded: string;
   apiNoAccess: string;
@@ -51,6 +54,9 @@ export const texts: Record<Locale, KitText> = {
     sidebarDescription: 'Shows the sidebar on a phone.',
     sidebarToggle: 'Show or hide the sidebar',
     justNow: 'just now',
+    cancel: 'Cancel',
+    loadFailed: 'Cannot load this page. Reload the page.',
+    showMore: 'Show more',
     apiUnreachable: 'The API is not reachable. Check your connection.',
     apiSessionEnded: 'Your session has ended. Sign in again.',
     apiNoAccess: 'You have no access to this.',
@@ -94,6 +100,9 @@ export const texts: Record<Locale, KitText> = {
     sidebarDescription: 'Zeigt die Seitenleiste auf dem Handy.',
     sidebarToggle: 'Seitenleiste ein- oder ausblenden',
     justNow: 'gerade eben',
+    cancel: 'Abbrechen',
+    loadFailed: 'Laden fehlgeschlagen. Lade die Seite neu.',
+    showMore: 'Mehr anzeigen',
     apiUnreachable: 'Die API ist nicht erreichbar. Prüfe deine Verbindung.',
     apiSessionEnded: 'Deine Anmeldung ist abgelaufen. Melde dich neu an.',
     apiNoAccess: 'Darauf hast du keinen Zugriff.',
@@ -139,6 +148,9 @@ export const texts: Record<Locale, KitText> = {
     sidebarDescription: 'Visar sidomenyn på mobilen.',
     sidebarToggle: 'Visa eller dölj sidomenyn',
     justNow: 'nyss',
+    cancel: 'Avbryt',
+    loadFailed: 'Sidan gick inte att läsa in. Ladda om sidan.',
+    showMore: 'Visa fler',
     apiUnreachable: 'API:et går inte att nå. Kontrollera din anslutning.',
     apiSessionEnded: 'Din session har gått ut. Logga in igen.',
     apiNoAccess: 'Du har inte behörighet till detta.',

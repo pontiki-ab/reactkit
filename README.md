@@ -1,6 +1,6 @@
 # reactkit
 
-React code that the yama6a frontends share. Today it holds the ESLint, Prettier and TypeScript configs, the Tailwind theme, the text tables, the shadcn primitives, the formatting functions, the shared hooks, the API clients, the Google sign-in, the app shell of a single-page app and the Markdown renderers. The SEO helpers follow.
+React code that the yama6a frontends share. Today it holds the ESLint, Prettier and TypeScript configs, the Tailwind theme, the text tables, the shadcn primitives, the house components, the formatting functions, the shared hooks, the API clients, the Google sign-in, the app shell of a single-page app, the Markdown renderers and the test and mock helpers. The SEO helpers follow.
 
 ## Install
 
@@ -21,6 +21,7 @@ npm install @yama6a/reactkit
 | `@yama6a/reactkit/locale`                    | `LocaleProvider` and `useKitText()`, the English, German and Swedish texts of the reactkit components               |
 | `@yama6a/reactkit/ui/<name>`                 | one shadcn primitive per file, such as `ui/button` or `ui/dialog`                                                   |
 | `@yama6a/reactkit/ui/cn`                     | `cn()`, which joins class names with clsx and resolves Tailwind conflicts with tailwind-merge                       |
+| `@yama6a/reactkit/components/<name>`         | one house component per file, such as `components/page-header` or `components/data-table`                           |
 | `@yama6a/reactkit/format`                    | numbers, percent, currency, file sizes, durations, dates and relative time in the language of a locale              |
 | `@yama6a/reactkit/hooks`                     | `useLoad`, `useLoadMore`, `useAction`, `usePolling`, `usePageTitle` and the media query hooks                       |
 | `@yama6a/reactkit/hooks/url-params`          | `useUrlParam` and `useChoiceParam`, which keep a filter in the address with react-router                            |
@@ -31,6 +32,9 @@ npm install @yama6a/reactkit
 | `@yama6a/reactkit/shell`                     | `AppShell`, `SidebarNav`, `TopBar`, `UserMenu`, `ThemeMenu`, `NotFoundPage`, `ErrorBoundary`                        |
 | `@yama6a/reactkit/markdown`                  | `MarkdownView`, a React component for Markdown that a person or a model wrote                                       |
 | `@yama6a/reactkit/markdown/server`           | `renderMarkdown`, which turns an article body into sanitized HTML on the server                                     |
+| `@yama6a/reactkit/testing`                   | `setupDom` for the vitest setup file, the fetch, XHR, IntersectionObserver and download stubs                       |
+| `@yama6a/reactkit/testing/router`            | `renderAt`, `renderRoutes` and `Address`, which render a page inside a router                                       |
+| `@yama6a/reactkit/mocks`                     | the msw responders and `startMocks`, for the mock mode of a single-page app                                         |
 
 ## config
 
@@ -167,7 +171,8 @@ import { LocaleProvider } from '@yama6a/reactkit/locale';
 ```
 
 - `locale` is `'en'`, `'de'` or `'sv'`.
-- `useKitText()` returns the table of the current locale, for an app component that needs the same words. `useLocale()` returns the locale itself.
+- `useKitText()` returns the table of the current locale, for an app component that needs the same words.
+- `useLocale()` returns the locale itself, for a call to `format` or `explain` inside a component.
 - `LocaleProvider` is a client component. A Next.js layout renders it around its children.
 - `format` and the error texts of `api` take the locale as an argument, because they run outside React.
 
@@ -195,6 +200,82 @@ import { cn } from '@yama6a/reactkit/ui/cn';
 - Tooltips need one `TooltipProvider` around the app, as in Radix.
 - `DrawerContent` keeps `data-vaul-drawer` and a handle with `data-testid="drawer-handle"`. bolan-fe e2e tests select them.
 - `button`, `badge`, `card`, `input`, `textarea` and `skeleton` have no `"use client"`, so a server component renders them as server code. Every other module starts with `"use client"`.
+
+## components
+
+```tsx
+import { PageHeader } from '@yama6a/reactkit/components/page-header';
+import { DataTable } from '@yama6a/reactkit/components/data-table';
+```
+
+| Module                                                                      | Holds                                                                                                  |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `page-header`                                                               | `PageHeader` with title, icon, description, meta line and actions. `PageTitleProvider` names the app   |
+| `empty-state`, `notice`, `load-failed`, `page-skeleton`                     | the empty list, a notice in a tone, the failed load, the loading skeleton                              |
+| `data-table`                                                                | `DataTable`, a table that turns into a list on a phone, or scrolls with `mobile="scroll"`              |
+| `filter-buttons`                                                            | `FilterButtons`, a segmented filter with an optional icon and count per option                         |
+| `field`, `form-actions`, `form-rules`                                       | a labelled input, the submit row that sticks to the bottom on a phone, and the zod rule `requiredText` |
+| `confirm-dialog`                                                            | `ConfirmDialog`, the one confirm of an app                                                             |
+| `action-icon`, `icon-button`                                                | `ACTION_ICONS`, `ActionIcon`, `ActionIconsProvider` and `IconButton`                                   |
+| `status`                                                                    | `TONES`, `status()`, `StatusBadge` and `StatusIcon`                                                    |
+| `relative-time`, `back-link`, `external-link`, `section-title`, `show-more` | small page parts                                                                                       |
+| `class-names`                                                               | `inputClass`, `cardClass`, `rowClass`, `cellClass`, `linkClass`, `linkButtonClass`                     |
+
+- Install the peers the app imports: `radix-ui` and `lucide-react` for most modules, `react-router-dom` for `back-link` and `icon-button`, `zod` for `form-rules`.
+- `IconButton`, `StatusBadge` with a `hint` and `StatusIcon` show a tooltip. They need one `TooltipProvider` around the app.
+- Status lists stay in the app. Build each entry with `status(label, tone, icon?, spin?)`. Without an icon the entry takes the icon of its tone.
+- `PageHeader` sets the tab title to `<title> - <app name>`. Wrap the app once in `<PageTitleProvider appName="Admin">`. Without it the tab title stays as it is.
+- `LoadFailed` and `PageSkeleton` say what to do in the language of `locale`. The API client shows the reason in a toast already.
+- `ExternalLink` opens a new tab and ends with the external-link icon.
+
+### DataTable on a phone
+
+Below 768 px each row becomes 2 lines:
+
+| Line | Cells                                                                                      |
+| ---- | ------------------------------------------------------------------------------------------ |
+| 1    | the first cell, the cell with `data-status`, and the last cell when it has no `data-label` |
+| 2    | every other cell in small text. A cell with `data-label="Kind"` shows `Kind: value`        |
+
+```tsx
+<tr className={rowClass}>
+  <td className={cellClass}>SEB Sparkonto</td>
+  <td data-label="Kind" className={cellClass}>
+    Savings
+  </td>
+  <td data-status className={cellClass}>
+    <StatusBadge status={OFFER_STATUSES.active} />
+  </td>
+  <td className={cellClass}>
+    <IconButton action="edit" label="Edit SEB Sparkonto" />
+  </td>
+</tr>
+```
+
+- Hide an ID or a slug on a phone with `max-md:hidden!` on its cell, because the name is on line 1.
+- Use `mobile="scroll"` only where a reader compares 4 or more numbers down a column, such as rate history. The first column then stays in view.
+
+### Action icons
+
+`ACTION_ICONS` maps `create`, `edit`, `delete`, `save`, `cancel`, `refresh`, `download`, `upload`, `open` and `back` to a lucide icon. An app adds its own actions in one file:
+
+```tsx
+// src/shared/actionIcons.ts
+import { ChevronDown, LogOut, type LucideIcon } from 'lucide-react';
+import { ACTION_ICONS } from '@yama6a/reactkit/components/action-icon';
+
+export const APP_ACTION_ICONS = { ...ACTION_ICONS, showMore: ChevronDown, signOut: LogOut };
+
+declare module '@yama6a/reactkit/components/action-icon' {
+  interface ActionIcons {
+    showMore: LucideIcon;
+    signOut: LucideIcon;
+  }
+}
+```
+
+- Render `<ActionIconsProvider icons={APP_ACTION_ICONS}>` once around the app. The type check then accepts `action="signOut"` in `ActionIcon`, `IconButton` and the `confirmAction` of `ConfirmDialog`.
+- An app with only the core actions needs neither the provider nor the `declare module` block.
 
 ## format
 
@@ -408,6 +489,63 @@ export function Layout() {
 - `siteUrl` names the own site. A link to another host gets `rel="noopener noreferrer"`. The host with and without `www.` counts as the same.
 - No image renders unless `imageResolver(src, alt)` returns `{ src, width, height, className }` for it. bolan-fe resolves `![SEB](bank:seb)` to a bank logo this way.
 - `markdown/server` pulls `marked` and `sanitize-html`. A Vite app imports only `markdown`, so its bundle holds neither.
+
+## testing
+
+```ts
+// src/test/setup.ts, the setupFiles entry of vitest
+import { setupDom } from '@yama6a/reactkit/testing';
+
+setupDom({ tokenKey: 'shop.sessionToken' });
+```
+
+`setupDom` does this for every test file:
+
+| When        | What                                                                                                        |
+| ----------- | ----------------------------------------------------------------------------------------------------------- |
+| once        | brings `localStorage` and `sessionStorage` onto `globalThis`, which vitest 5 leaves undefined under jsdom   |
+| once        | stubs `matchMedia`, `ResizeObserver`, `scrollIntoView` and the pointer capture methods, which jsdom lacks   |
+| before each | stores `test-token` under `tokenKey`, when given                                                            |
+| before each | answers every `fetch` with a 404 problem, so no test calls the network. A test that stubs fetch replaces it |
+| after each  | unmounts the testing-library render, resets `FakeXhr`, clears both storages and turns off fake timers       |
+
+| Helper                                                          | What it does                                                                                  |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `mockFetch(...responses)`                                       | answers the next fetch calls in order                                                         |
+| `mockRoutes({ 'GET /v1/users': body })`                         | answers each route with its body or its `Response`, and anything else with a 404 problem      |
+| `later(body)`                                                   | an answer for `mockRoutes` that waits until `release()`, to test a slow load                  |
+| `sentRequest(fetchMock, call)`, `sentRequests`, `requestsTo`    | what a call sent: URL, method, credentials, headers and the parsed JSON body                  |
+| `jsonResponse`, `problemResponse`, `brokenResponse`             | a JSON answer, an RFC 9457 problem, and a body that breaks off half way                       |
+| `FakeXhr`                                                       | stands in for `XMLHttpRequest` in an upload test: `vi.stubGlobal('XMLHttpRequest', FakeXhr)`  |
+| `stubIntersectionObserver()`                                    | returns `scrollIntoView()`, which reports the observed element as visible                     |
+| `stubDownloads()`                                               | returns the list of files that `saveFile` saved                                               |
+| `renderAt(ui, { at })`, `renderRoutes(path, routes)`, `Address` | from `testing/router`: a page inside a router and a tooltip provider, and the current address |
+
+- A route key of `mockRoutes` and the path of `requestsTo` leave out a leading `/api`, so they read as the paths in the spec: `GET /v1/users` matches `https://api.example.com/api/v1/users`.
+- A request without a method reports `GET`, as fetch sends it.
+- Install `vitest` and `@testing-library/react`. `testing/router` also needs `react-router-dom`.
+
+## mocks
+
+The msw responders for the handlers of a mock API, and the start of the mock mode:
+
+```ts
+// src/main.tsx
+if (import.meta.env.VITE_MOCK === '1') {
+  const { network } = await import('virtual:msw');
+  const { startMocks } = await import('@yama6a/reactkit/mocks');
+  const { handlers } = await import('./mocks/handlers');
+  const { client } = await import('./app/api');
+  await startMocks({ network, handlers, tokens: client, keepPaths: ['/login'] });
+}
+```
+
+- The app passes `network` from `virtual:msw`, because only the `msw/vite` plugin in the app resolves that module.
+- `startMocks` stores `mock-token` in `tokens`, the bearer client of the app, when no token is stored. So a mock run skips the sign-in. On a path in `keepPaths` it stores none. A cookie app passes no `tokens`.
+- `problem(status, detail, code?)` answers an RFC 9457 problem with the title of the status. `notFound()` and `conflict(detail, code?)` are short forms.
+- `page(items, url)` answers the page that `offset` and `limit` ask for, with `total`. `limit` defaults to 50. `listAll(items)` answers every item in the same shape.
+- `createdJson(body)` answers 201, `noContent()` answers 204. `params(p)` reads the path parameters as strings.
+- Install `msw` 3.
 
 ## Releases
 
