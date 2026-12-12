@@ -1,0 +1,58 @@
+#!/bin/bash
+# reactkit-check-browsers prints a browsers directory that holds the Chromium build of the app's
+# @playwright/test. The caller exports it as PLAYWRIGHT_BROWSERS_PATH:
+#
+#   PLAYWRIGHT_BROWSERS_PATH="$(npx reactkit-check-browsers)" playwright test
+#
+# A container image often sets PLAYWRIGHT_BROWSERS_PATH to a shared directory that root owns, with
+# the Chromium build of another Playwright release. `playwright install` cannot fix that, because it
+# writes under the same directory and fails with EACCES. The script then falls back to the cache of
+# the user.
+#
+# stdout holds the path and nothing else. Every message goes to stderr.
+
+set -euo pipefail
+
+# `playwright install --dry-run` reports the exact directories the pinned version expects, which
+# is the only way to learn the build number without hardcoding it.
+locations() {
+  if [ -n "${1:-}" ]; then
+    PLAYWRIGHT_BROWSERS_PATH="$1" npx playwright install --dry-run chromium 2>/dev/null
+  else
+    env -u PLAYWRIGHT_BROWSERS_PATH npx playwright install --dry-run chromium 2>/dev/null
+  fi | awk '/Install location:/ { print $3 }' | sort -u
+}
+
+all_present() {
+  local dir found=0
+  while read -r dir; do
+    found=1
+    [ -d "$dir" ] || return 1
+  done < <(locations "${1:-}")
+  [ "$found" = 1 ]
+}
+
+default_root=$(dirname "$(locations '' | head -1)")
+if [ "$default_root" = "." ] || [ -z "$default_root" ]; then
+  echo "Could not resolve Playwright's browser directory. Is @playwright/test installed?" >&2
+  exit 1
+fi
+
+configured=${PLAYWRIGHT_BROWSERS_PATH:-$default_root}
+
+if all_present "$configured"; then
+  echo "$configured"
+  exit 0
+fi
+
+echo "Playwright browsers for this version are missing under $configured, installing..." >&2
+if PLAYWRIGHT_BROWSERS_PATH="$configured" npx playwright install chromium >/dev/null 2>&1; then
+  echo "$configured"
+  exit 0
+fi
+
+echo "Cannot install into $configured, falling back to $default_root" >&2
+if ! all_present "$default_root"; then
+  PLAYWRIGHT_BROWSERS_PATH="$default_root" npx playwright install chromium >&2
+fi
+echo "$default_root"

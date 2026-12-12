@@ -1,6 +1,6 @@
 # reactkit
 
-React code that the yama6a frontends share. Today it holds the ESLint, Prettier and TypeScript configs, the Tailwind theme, the text tables, the shadcn primitives, the house components, the formatting functions, the shared hooks, the API clients, the Google sign-in, the app shell of a single-page app, the Markdown renderers and the test and mock helpers. The SEO helpers follow.
+React code that the yama6a frontends share. Today it holds the ESLint, Prettier and TypeScript configs, the Tailwind theme, the text tables, the shadcn primitives, the house components, the formatting functions, the shared hooks, the API clients, the Google sign-in, the app shell of a single-page app, the Markdown renderers, the parts of a public Next.js site and the test and mock helpers. The site layout follows.
 
 ## Install
 
@@ -32,8 +32,14 @@ npm install @yama6a/reactkit
 | `@yama6a/reactkit/shell`                     | `AppShell`, `SidebarNav`, `TopBar`, `UserMenu`, `ThemeMenu`, `NotFoundPage`, `ErrorBoundary`                        |
 | `@yama6a/reactkit/markdown`                  | `MarkdownView`, a React component for Markdown that a person or a model wrote                                       |
 | `@yama6a/reactkit/markdown/server`           | `renderMarkdown`, which turns an article body into sanitized HTML on the server                                     |
+| `@yama6a/reactkit/seo`                       | `createSeo` for the page metadata and sitemap, `robots`, the JSON-LD builders, `JsonLd` and `rssFeed`               |
+| `@yama6a/reactkit/csp`                       | `securityHeaders` and `contentSecurityPolicy`, for `headers()` in `next.config.ts`                                  |
+| `@yama6a/reactkit/analytics`                 | `Umami`, which loads the Umami tracker, and `trackEvent`                                                            |
+| `@yama6a/reactkit/turnstile`                 | `TurnstileField`, `useTurnstileToken` and `formFailure`, the Cloudflare Turnstile check of a form                   |
+| `@yama6a/reactkit/legal`                     | `LegalPage`, `legalMetadata`, `ObfuscatedEmail` and `PostalAddress`                                                 |
 | `@yama6a/reactkit/testing`                   | `setupDom` for the vitest setup file, the fetch, XHR, IntersectionObserver and download stubs                       |
 | `@yama6a/reactkit/testing/router`            | `renderAt`, `renderRoutes` and `Address`, which render a page inside a router                                       |
+| `@yama6a/reactkit/testing/playwright`        | the Playwright `test` of a site, `jsonLd`, `jsonLdTypes` and `fakeTurnstile`                                        |
 | `@yama6a/reactkit/mocks`                     | the msw responders and `startMocks`, for the mock mode of a single-page app                                         |
 
 ## config
@@ -493,6 +499,195 @@ export function Layout() {
 - No image renders unless `imageResolver(src, alt)` returns `{ src, width, height, className }` for it. bolan-fe resolves `![SEB](bank:seb)` to a bank logo this way.
 - `markdown/server` pulls `marked` and `sanitize-html`. A Vite app imports only `markdown`, so its bundle holds neither.
 
+## seo
+
+The metadata of every page of a Next.js site comes from one `createSeo` call:
+
+```ts
+// src/seo.ts of a next-intl site
+import { createSeo } from '@yama6a/reactkit/seo';
+import { getPathname } from '@/i18n/navigation';
+
+export const seo = createSeo({
+  siteUrl: SITE_URL,
+  locales: ['sv', 'en'],
+  defaultLocale: 'sv',
+  languageTags: { sv: 'sv-SE', en: 'en-GB' },
+  getPathname,
+  brandName: 'Sparfyren',
+  indexable: ALLOW_INDEXING,
+  ogImage: (locale) => ({ url: `${SITE_URL}/${locale}/opengraph-image`, width: 1200, height: 630 }),
+});
+
+// src/app/[locale]/om-oss/page.tsx
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
+  return seo.pageMetadata({
+    locale,
+    href: '/om-oss',
+    title: 'Om oss',
+    description: 'Vilka vi är.',
+  });
+}
+```
+
+| Function of `createSeo`                                                           | Returns                                                                   |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `pageMetadata({ locale, href, title, description, indexable?, type?, ogImage? })` | title, description, canonical URL, hreflang, Open Graph and Twitter       |
+| `sitemapEntries(href, { priority, changeFrequency, lastModified? })`              | one sitemap row per locale, each with the hreflang URLs of every locale   |
+| `pageUrl(locale, href)`, `alternateUrls(href)`                                    | the absolute URL of a page, and the URL per locale plus `x-default`       |
+| `brandedTitle(title)`                                                             | `<title> \| <brandName>` while that fits in 60 characters, else the title |
+
+- `getPathname` takes `{ locale, href }` and returns the path. next-intl's `getPathname` fits as it is. A site with a route table passes `({ locale, href }) => PATHS[locale][href]`.
+- `href` is a page, or a function of the locale for a page whose slug differs per language.
+- `x-default` points at `defaultLocale`.
+- `indexable: false` in the config puts noindex on every page, until the go-live turns it on. `indexable: false` in `pageMetadata` does it for one page.
+- `ogImage` in the config is the share card of every page. `ogImage` in `pageMetadata` replaces it for one page. Without both, the page has no card from the helper.
+- `robots({ indexable, sitemapUrl })` is the answer of `app/robots.ts`. While the site is not indexable it disallows every path.
+- `sitemapIndex(urls)` writes the sitemap index, because Next.js writes the section sitemaps but not their index. `rssFeed(channel, items)` writes an RSS 2.0 feed. Both return a string. The route handler answers it with `application/xml` or `application/rss+xml`, with `charset=utf-8`.
+
+### JSON-LD
+
+```tsx
+import { JsonLd, newsArticle, organizationRef } from '@yama6a/reactkit/seo';
+
+<JsonLd
+  data={newsArticle({
+    url,
+    headline: article.title,
+    description: article.summary,
+    image: null,
+    datePublished: article.publishedAt,
+    dateModified: article.updatedAt,
+    keywords: ['Räntor'],
+    inLanguage: 'sv-SE',
+    publisher: organizationRef(SITE_URL),
+  })}
+/>;
+```
+
+| Builder                                           | Schema.org type                                             |
+| ------------------------------------------------- | ----------------------------------------------------------- |
+| `organization`, `webSite`                         | `Organization`, `WebSite` with an optional search           |
+| `breadcrumbList`                                  | `BreadcrumbList`, numbered from 1                           |
+| `newsArticle`, `qaPage`, `faqPage`                | `NewsArticle`, `QAPage`, `FAQPage`                          |
+| `definedTermSet`, `course`, `learningResource`    | `DefinedTermSet`, `Course`, `LearningResource`              |
+| `organizationRef(siteUrl)`, `webSiteRef(siteUrl)` | the `@id` `<siteUrl>/#organization` or `<siteUrl>/#website` |
+
+- `JsonLd` adds `@context` and writes each `<` as `\u003c`. So a title that holds `</script>` cannot end the block and break the page.
+- Render `organization` and `webSite` once in the layout. The other builders point at them with `organizationRef` as publisher or provider.
+- Each builder takes `inLanguage`, a BCP 47 tag such as `sv-SE`.
+- A field the builder does not know goes onto its result: `{ ...organization(input), areaServed: { '@type': 'Country', name: 'SE' } }`.
+- Domain types, such as `DepositAccount`, stay in the app. `JsonLd` renders any object.
+- `webSite` takes `searchUrl` with `{search_term_string}` where the query goes, such as `https://www.example.se/sv/ordlista?q={search_term_string}`.
+
+## csp
+
+```ts
+// next.config.ts
+import { TURNSTILE_ORIGIN, securityHeaders } from '@yama6a/reactkit/csp';
+
+const headers = securityHeaders({
+  apiOrigins: [apiOrigin],
+  umamiOrigin: 'https://analytics.example.se',
+  turnstileOrigin: TURNSTILE_ORIGIN,
+  imgSources: ['data:', apiOrigin],
+});
+```
+
+- The headers are the CSP, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, HSTS for 1 year with subdomains, and a `Permissions-Policy` that blocks camera, microphone and geolocation.
+- `script-src` holds `'unsafe-inline'`, because every App Router page has inline scripts. A nonce needs dynamic rendering, which turns ISR off.
+- Under `next dev`, `NODE_ENV` is `development`, and `script-src` adds `'unsafe-eval'` for the debug stacks of React.
+- Umami goes into `script-src` and `connect-src`. Turnstile goes into `script-src` and `frame-src`. Without `turnstileOrigin` the CSP has no `frame-src`, so no frame loads.
+- `img-src` is `'self'` plus `imgSources`.
+
+## analytics
+
+```tsx
+// src/app/[locale]/layout.tsx
+import { Umami } from '@yama6a/reactkit/analytics';
+
+<Umami
+  websiteId={process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID}
+  src="https://analytics.example.se/script.js"
+  skipPaths={['/de/einloggen/']}
+/>;
+```
+
+- `Umami` loads nothing while `websiteId` is unset or empty. So a local build and a preview send no visits.
+- A path in `skipPaths` loads no tracker, with or without the trailing slash. Use it for a page whose address carries a secret.
+- The tracker leaves out the part after `#`, because a link can carry a token there.
+- `beforeSend` names a global function, which Umami calls with each event before it sends it.
+- React 19 hoists the async script into the head and loads it once.
+- `trackEvent(name, data)` sends a custom event. It does nothing while the tracker is not loaded.
+- `Umami` reads the path with `usePathname` from `next/navigation`, so only a Next.js app imports `analytics`.
+
+## turnstile
+
+```tsx
+'use client';
+
+import { useKitText } from '@yama6a/reactkit/locale';
+import { TurnstileField, formFailure, useTurnstileToken } from '@yama6a/reactkit/turnstile';
+
+const turnstile = useTurnstileToken();
+const text = useKitText();
+
+async function submit() {
+  try {
+    await sendContact({ ...values, turnstileToken: turnstile.token });
+  } catch (error) {
+    setFailure(formFailure(error));
+  } finally {
+    turnstile.spend();
+  }
+}
+
+<TurnstileField
+  siteKey={TURNSTILE_SITE_KEY}
+  action="contact"
+  turnstileRef={turnstile.ref}
+  onSuccess={turnstile.onSuccess}
+  onExpire={turnstile.onExpire}
+  onError={turnstile.onError}
+/>;
+{
+  failure && <p role="alert">{text[failure]}</p>;
+}
+```
+
+- The widget speaks the language of the `LocaleProvider`.
+- `token` is empty until the widget solves, and again after it expires or fails.
+- `spend()` empties the token and resets the widget. The API spends a token on every check, so call it after each submit.
+- `formFailure(error)` returns the key of a text in the `locale` table. It reads the `ApiError` of `@yama6a/reactkit/api`:
+
+  | Error                                | Text key                   |
+  | ------------------------------------ | -------------------------- |
+  | problem code `mail_not_sent`         | `formNotSent`              |
+  | problem code `turnstile_failed`      | `formTurnstile`            |
+  | problem code `turnstile_unavailable` | `formTurnstileUnavailable` |
+  | status 400 or 422                    | `formInvalid`              |
+  | anything else                        | `formFailed`               |
+
+- `appearance`, `theme`, `size`, `onBeforeInteractive` and `onAfterInteractive` go to the widget. With `appearance="interaction-only"` the widget shows only when Cloudflare asks for a click, and `onBeforeInteractive` runs first.
+- `onError` defaults to `onExpire`.
+- The Cloudflare test key `1x00000000000000000000AA` always passes. Use it for local builds and e2e tests.
+
+## legal
+
+```tsx
+import { LegalPage } from '@yama6a/reactkit/legal';
+
+<LegalPage document={privacy[locale]} locale={locale} brandName="Sparfyren" email={email} />;
+```
+
+- A `LegalDocument` holds `title`, `description`, `updated` as an ISO date, `sections` of `{ heading, paragraphs, items? }`, and an optional `contact` section.
+- Each text writes `{brand}` where `brandName` goes. The `contact` text writes `{email}` where the address link goes. Without `email` the page leaves the contact section out.
+- `LegalPage` is a server component. It has no `LocaleProvider`, so it takes `locale` for the line "Last updated 9 December 2026".
+- `legalMetadata(document, brandName)` returns the title and the description for `pageMetadata`.
+- `ObfuscatedEmail` joins `user` and `domain` in the browser after hydration. The HTML that a scraper reads holds no address. Before hydration it shows nothing.
+- `PostalAddress` puts each of its `lines` on a line of its own, such as in an Impressum.
+
 ## testing
 
 ```ts
@@ -549,6 +744,51 @@ if (import.meta.env.VITE_MOCK === '1') {
 - `page(items, url)` answers the page that `offset` and `limit` ask for, with `total`. `limit` defaults to 50. `listAll(items)` answers every item in the same shape.
 - `createdJson(body)` answers 201, `noContent()` answers 204. `params(p)` reads the path parameters as strings.
 - Install `msw` 3.
+
+### Playwright
+
+```ts
+// e2e/contact.spec.ts
+import { expect, fakeTurnstile, jsonLdTypes, test } from '@yama6a/reactkit/testing/playwright';
+
+test('sends the contact form', async ({ page }) => {
+  await fakeTurnstile(page);
+  await page.goto('/sv/kontakta-oss');
+  expect(await jsonLdTypes(page)).toContain('BreadcrumbList');
+});
+```
+
+- `page.goto` waits for the load event, then for an element with `data-hydrated="true"`, then two frames and 50 ms. The site sets the marker once React has hydrated, so a test never clicks a dead button.
+- The `test` aborts every request to a host that holds `analytics.`, so a test run counts no visit in Umami.
+- `jsonLd(page)` parses every JSON-LD block of the page. `jsonLdTypes(page)` returns their `@type`.
+- `fakeTurnstile(page)` answers the Cloudflare script with a fake that solves at once. The tokens are `test-token-1`, `test-token-2` and so on.
+- A site adds its own routes with one more `extend`:
+
+  ```ts
+  import { test as base } from '@yama6a/reactkit/testing/playwright';
+
+  export const test = base.extend({
+    page: async ({ page }, use) => {
+      await page.route('**/bank-logos/**', (route) => route.fulfill({ path: LOGO }));
+      await use(page);
+    },
+  });
+  ```
+
+- Install `@playwright/test`.
+
+## bin
+
+```json
+"scripts": {
+  "lint:translations": "reactkit-check-translations",
+  "test:e2e": "PLAYWRIGHT_BROWSERS_PATH=\"$(reactkit-check-browsers)\" playwright test"
+}
+```
+
+- `reactkit-check-translations` runs in the root of a next-intl site. It reads every `messages/*.json`, and fails on a key that a locale lacks or that no code in `src/` reads.
+- A key counts as read when a string in `src/` matches it, or a trailing part of it, so a key read after `useTranslations('namespace')` counts. A template string such as `` `steps.${id}.title` `` matches any value for `${id}`. Test files do not count.
+- `reactkit-check-browsers` prints a browsers directory that holds the Chromium build of the app's `@playwright/test`, and installs it when it is missing. When a container image points `PLAYWRIGHT_BROWSERS_PATH` at a directory that root owns, it falls back to the cache of the user. It needs bash.
 
 ## Releases
 

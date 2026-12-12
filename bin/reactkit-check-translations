@@ -1,0 +1,124 @@
+#!/usr/bin/env node
+
+// Checks the next-intl message files of a site. Run it in the root of the site.
+//
+// Every key of messages/<locale>.json must exist in every other locale file, and some code in src/
+// must read it. A key counts as read when a string in src/ matches the key, or a trailing part of it,
+// so a key read after useTranslations('namespace') counts too. A template string such as
+// `steps.${id}.title` matches any value for ${id}. Test files do not count.
+//
+// Exit code 0 when every key is complete and read, 1 otherwise.
+
+import fs from 'node:fs';
+import path from 'node:path';
+
+const MESSAGES_DIR = path.resolve('messages');
+const SRC_DIR = path.resolve('src');
+
+function fail(message) {
+  console.error(message);
+  process.exit(1);
+}
+
+function extractKeys(messages, prefix = '') {
+  return Object.entries(messages).flatMap(([key, value]) => {
+    const fullKey = prefix ? `${prefix}.${key}` : key;
+    return typeof value === 'object' && value !== null && !Array.isArray(value)
+      ? extractKeys(value, fullKey)
+      : [fullKey];
+  });
+}
+
+function loadKeys(locale) {
+  const file = path.join(MESSAGES_DIR, `${locale}.json`);
+  try {
+    return extractKeys(JSON.parse(fs.readFileSync(file, 'utf8')));
+  } catch (error) {
+    fail(`Cannot read ${file}: ${error.message}`);
+  }
+}
+
+function listSourceFiles(dir) {
+  return fs
+    .readdirSync(dir, { withFileTypes: true })
+    .flatMap((entry) =>
+      entry.isDirectory()
+        ? listSourceFiles(path.join(dir, entry.name))
+        : [path.join(dir, entry.name)],
+    )
+    .filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file));
+}
+
+// One pattern per key-like string in src/. A string of only ${...} parts and dots would match every
+// key, so it is skipped.
+function collectKeyPatterns() {
+  const stringPattern = /'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\]|\\.)*)`/g;
+  const placeholder = /\$\{[^}]*\}/g;
+  const patterns = new Set();
+  for (const file of listSourceFiles(SRC_DIR)) {
+    const source = fs.readFileSync(file, 'utf8');
+    for (const match of source.matchAll(stringPattern)) {
+      const text = match[1] ?? match[2] ?? match[3];
+      if (!text || !/^[\w.${}-]+$/.test(text)) continue;
+      if (text.replace(placeholder, '').replace(/\./g, '') === '') continue;
+      const escaped = text.replace(/\./g, '\\.').replace(placeholder, '[\\w-]+');
+      patterns.add(`^${escaped}$`);
+    }
+  }
+  return [...patterns].map((pattern) => new RegExp(pattern));
+}
+
+function findUnusedKeys(keys, patterns) {
+  return keys.filter((key) => {
+    const parts = key.split('.');
+    return !parts.some((_, start) => {
+      const tail = parts.slice(start).join('.');
+      return patterns.some((pattern) => pattern.test(tail));
+    });
+  });
+}
+
+function printList(title, items) {
+  console.error(title);
+  for (const item of items) console.error(`  - ${item}`);
+  console.error('');
+}
+
+if (!fs.existsSync(MESSAGES_DIR) || !fs.existsSync(SRC_DIR)) {
+  fail('Run reactkit-check-translations in the root of a site with messages/ and src/.');
+}
+
+const locales = fs
+  .readdirSync(MESSAGES_DIR)
+  .filter((file) => file.endsWith('.json'))
+  .map((file) => file.slice(0, -'.json'.length))
+  .sort();
+if (locales.length === 0) fail(`${MESSAGES_DIR} holds no message file.`);
+
+const keys = Object.fromEntries(locales.map((locale) => [locale, loadKeys(locale)]));
+for (const locale of locales) console.log(`  ${locale}.json: ${keys[locale].length} keys`);
+console.log('');
+
+let failed = false;
+for (const source of locales) {
+  for (const target of locales) {
+    if (source === target) continue;
+    const targetKeys = new Set(keys[target]);
+    const missing = keys[source].filter((key) => !targetKeys.has(key));
+    if (missing.length > 0) {
+      failed = true;
+      printList(`Missing in ${target}.json (present in ${source}.json):`, missing);
+    }
+  }
+}
+
+const unused = findUnusedKeys(keys[locales[0]], collectKeyPatterns());
+if (unused.length > 0) {
+  failed = true;
+  printList('Keys that no code in src/ reads:', unused);
+}
+
+if (failed) {
+  fail('Translation check FAILED. Add the missing keys and delete the unused ones.');
+}
+console.log('All translations are complete and used.');
