@@ -189,8 +189,10 @@ import { cn } from '@yama6a/reactkit/ui/cn';
 - Install the peers the app imports: `radix-ui` and `lucide-react` for most modules, `sonner` for `ui/sonner`, `recharts` for `ui/chart`.
 - `Button` takes `loading`. It disables the button and shows a spinner. With `asChild` it only sets `aria-disabled`, because a slot takes one child.
 - `Badge` takes the tone variants `neutral`, `info`, `success`, `warning`, `danger` and `violet`.
+- An SVG inside `Button`, a menu item, a select item, a command item or a tab gets the icon size, unless its class sets `size-`, `w-` or `h-`. So a flag with `h-3.5 w-auto` keeps its own shape. The rule ignores the `width` and `height` attributes, because lucide sets both on every icon.
+- `Textarea` grows with its text. With `rows` it keeps the height of those rows.
 - `Toaster` sits top center below 768 px and bottom right above. Its close button has a 44 px touch target. Pass the app's colour theme as `theme`.
-- Tooltips need one `TooltipProvider` around the app, as in Radix.
+- Tooltips need one `TooltipProvider` around the app, as in Radix. `TooltipContent` stacks its children as lines of text. Inside it, `text-muted-foreground` is the tooltip text colour at 70 %.
 - `DrawerContent` keeps `data-vaul-drawer` and a handle with `data-testid="drawer-handle"`. bolan-fe e2e tests select them.
 - `button`, `badge`, `card`, `input`, `textarea` and `skeleton` have no `"use client"`, so a server component renders them as server code. Every other module starts with `"use client"`.
 

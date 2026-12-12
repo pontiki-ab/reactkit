@@ -150,6 +150,21 @@ const chartConfig = {
   failed: { label: 'Failed', color: 'var(--chart-2)' },
 } satisfies ChartConfig;
 
+// A flag sets its own height and keeps its 16:10 shape inside a button.
+function SwedishFlag() {
+  return (
+    <svg
+      viewBox="0 0 16 10"
+      className="h-3.5 w-auto rounded-xs border border-border"
+      aria-hidden="true"
+    >
+      <rect width="16" height="10" fill="#006aa7" />
+      <rect x="5" width="2" height="10" fill="#fecc02" />
+      <rect y="4" width="16" height="2" fill="#fecc02" />
+    </svg>
+  );
+}
+
 function ButtonDemo() {
   const [loading, setLoading] = useState(false);
   return (
@@ -176,6 +191,10 @@ function ButtonDemo() {
         Save
       </Button>
       <Button loading>Loading</Button>
+      <Button variant="outline">
+        <SwedishFlag />
+        Svenska
+      </Button>
     </div>
   );
 }
@@ -251,7 +270,12 @@ function FormDemo() {
 }
 
 function TextareaDemo() {
-  return <Textarea aria-label="Note" placeholder="Write a note" />;
+  return (
+    <div className="grid gap-3">
+      <Textarea aria-label="Note" defaultValue={'Grows with its text.\nLine 2\nLine 3\nLine 4'} />
+      <Textarea aria-label="Message" rows={6} placeholder="6 rows, set by the rows attribute" />
+    </div>
+  );
 }
 
 function CheckboxDemo() {
@@ -268,6 +292,8 @@ function SwitchDemo() {
     <div className="flex items-center gap-2">
       <Switch id="demo-switch" defaultChecked />
       <Label htmlFor="demo-switch">Alerts on</Label>
+      <Switch id="demo-switch-off" className="ml-4" />
+      <Label htmlFor="demo-switch-off">Weekly summary off</Label>
     </div>
   );
 }
@@ -302,17 +328,28 @@ function TabsDemo() {
 
 function TooltipDemo() {
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button size="icon" variant="outline" aria-label="Info">
-          <InfoIcon />
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent>
-        Updated 2026-12-12 at 14:05. A long tooltip wraps at the maximum width instead of running
-        off the screen.
-      </TooltipContent>
-    </Tooltip>
+    <div className="flex flex-wrap gap-2">
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button size="icon" variant="outline" aria-label="Info">
+            <InfoIcon />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>
+          Updated 2026-12-12 at 14:05. A long tooltip wraps at the maximum width instead of running
+          off the screen.
+        </TooltipContent>
+      </Tooltip>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button variant="outline">List rate</Button>
+        </TooltipTrigger>
+        <TooltipContent>
+          <p className="font-semibold">List rate</p>
+          <p className="text-muted-foreground">The rate a bank publishes before any discount.</p>
+        </TooltipContent>
+      </Tooltip>
+    </div>
   );
 }
 

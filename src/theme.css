@@ -66,6 +66,15 @@
   }
 }
 
+/* An SVG inside the element with no size, width or height class. Controls give such an icon their
+   icon size. lucide sets the width and height attributes on every icon, so only a class marks an
+   SVG that sizes itself, such as a flag with h-3.5 w-auto. */
+@custom-variant unsized-svg {
+  & svg:not([class*="size-"], [class^="w-"], [class*=" w-"], [class^="h-"], [class*=" h-"]) {
+    @slot;
+  }
+}
+
 @utility no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -164,7 +173,7 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
   html {
     @apply font-sans;
