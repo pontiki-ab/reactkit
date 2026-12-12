@@ -5,6 +5,7 @@ export {
   type Client,
   type CookieClientOptions,
   type RequestOptions,
+  type TokenStore,
   type UploadOptions,
 } from './client.js';
 export { explain } from './explain.js';
