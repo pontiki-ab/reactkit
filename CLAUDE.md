@@ -17,7 +17,7 @@ A module is one folder under `src/`, or one file such as `src/theme.css`, with o
 | `hooks`      | Shared React hooks. `url-params.ts` is its own entry, because it needs `react-router-dom`                             | yes    |
 | `api`        | RFC 9457 problems, `ApiError`, fetch clients, download helpers. `server.ts` and `mock.ts` are entries of their own    | yes    |
 | `auth`       | Google sign-in: login page, token gate, sign-out, return path, session context                                        | yes    |
-| `shell`      | App shell, sidebar nav, top bar, user and theme menus, theme store, error pages                                       | yes    |
+| `shell`      | App shell, sidebar nav, top bar, user and theme menus, sign-out row, theme store, error pages                         | yes    |
 | `markdown`   | `MarkdownView` and server-side `renderMarkdown` in `server.ts`, its own entry                                         | yes    |
 | `seo`        | Metadata helper, robots, sitemap, JSON-LD, RSS                                                                        | yes    |
 | `csp`        | Security headers and CSP builder for `next.config.ts`                                                                 | yes    |

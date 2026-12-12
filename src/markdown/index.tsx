@@ -2,6 +2,8 @@ import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { cn } from '../ui/cn.js';
 
+const LINK_CLASS = 'font-medium text-primary underline underline-offset-4';
+
 const COMPONENTS: Components = {
   h1: ({ node: _node, ...props }) => <h3 className="mt-2 text-base font-semibold" {...props} />,
   h2: ({ node: _node, ...props }) => <h3 className="mt-2 text-sm font-semibold" {...props} />,
@@ -14,12 +16,7 @@ const COMPONENTS: Components = {
     <ol className="flex list-decimal flex-col gap-1.5 pl-5" {...props} />
   ),
   a: ({ node: _node, ...props }) => (
-    <a
-      className="font-medium text-primary underline underline-offset-4"
-      target="_blank"
-      rel="noopener noreferrer"
-      {...props}
-    />
+    <a className={LINK_CLASS} target="_blank" rel="noopener noreferrer" {...props} />
   ),
   code: ({ node: _node, ...props }) => (
     <code className="rounded bg-muted px-1 py-0.5 text-xs" {...props} />
@@ -29,13 +26,40 @@ const COMPONENTS: Components = {
   ),
 };
 
+function componentsFor(onLinkClick: ((href: string) => void) | undefined): Components {
+  if (!onLinkClick) return COMPONENTS;
+  return {
+    ...COMPONENTS,
+    a: ({ node: _node, href, ...props }) => (
+      <a
+        className={LINK_CLASS}
+        href={href}
+        onClick={(e) => {
+          e.preventDefault();
+          if (href) onLinkClick(href);
+        }}
+        {...props}
+      />
+    ),
+  };
+}
+
 function webLinkOnly(url: string): string {
   return /^https?:\/\//i.test(url) ? url : '';
 }
 
+interface MarkdownViewProps {
+  source: string;
+  className?: string;
+  // onLinkClick opens each link in place of a new tab, such as in a desktop window that has no tabs.
+  onLinkClick?: (href: string) => void;
+  // skipImages drops each image with its alt text, for a page whose CSP blocks the image hosts.
+  skipImages?: boolean;
+}
+
 // MarkdownView shows Markdown that a person or a model wrote, such as a report. It drops raw HTML,
-// and only http and https links work. Each link opens in a new tab.
-export function MarkdownView({ source, className }: { source: string; className?: string }) {
+// and only http and https links work. Each link opens in a new tab, unless onLinkClick opens it.
+export function MarkdownView({ source, className, onLinkClick, skipImages }: MarkdownViewProps) {
   return (
     <div
       className={cn(
@@ -46,7 +70,8 @@ export function MarkdownView({ source, className }: { source: string; className?
       <ReactMarkdown
         skipHtml
         remarkPlugins={[remarkGfm]}
-        components={COMPONENTS}
+        components={componentsFor(onLinkClick)}
+        disallowedElements={skipImages ? ['img'] : undefined}
         urlTransform={webLinkOnly}
       >
         {source}

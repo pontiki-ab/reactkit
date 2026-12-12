@@ -55,17 +55,19 @@ export function mockRoutes(routes: Record<string, unknown>): FetchMock {
   return fetchMock;
 }
 
-export interface SentRequest {
+// Body is the type a test expects the body to have, such as SentRequest<{ id: string }>. The helpers do
+// not check it.
+export interface SentRequest<Body = unknown> {
   url: string;
   // method is GET when the call names none, as in fetch.
   method: string;
   credentials: RequestCredentials | undefined;
   headers: Record<string, string>;
   // body is the parsed JSON of a string body, or the body as sent, such as a FormData.
-  body: unknown;
+  body: Body;
 }
 
-export function sentRequest(fetchMock: FetchMock, call = 0): SentRequest {
+export function sentRequest<Body = unknown>(fetchMock: FetchMock, call = 0): SentRequest<Body> {
   const [url, init] = fetchMock.mock.calls[call];
   return {
     url: String(url),
@@ -76,15 +78,22 @@ export function sentRequest(fetchMock: FetchMock, call = 0): SentRequest {
   };
 }
 
-export function sentRequests(fetchMock: FetchMock, method?: string): SentRequest[] {
+export function sentRequests<Body = unknown>(
+  fetchMock: FetchMock,
+  method?: string,
+): SentRequest<Body>[] {
   return fetchMock.mock.calls
-    .map((_, i) => sentRequest(fetchMock, i))
+    .map((_, i) => sentRequest<Body>(fetchMock, i))
     .filter((r) => method === undefined || r.method === method);
 }
 
 // requestsTo lists the requests to one path of the spec, such as /v1/users.
-export function requestsTo(fetchMock: FetchMock, path: string, method = 'GET'): SentRequest[] {
-  return sentRequests(fetchMock, method).filter((r) => apiPathOf(r.url) === path);
+export function requestsTo<Body = unknown>(
+  fetchMock: FetchMock,
+  path: string,
+  method = 'GET',
+): SentRequest<Body>[] {
+  return sentRequests<Body>(fetchMock, method).filter((r) => apiPathOf(r.url) === path);
 }
 
 // later holds a mockRoutes answer back until release runs, to test a slow load.

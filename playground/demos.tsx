@@ -100,6 +100,7 @@ import {
 import { Skeleton } from '@yama6a/reactkit/ui/skeleton';
 import { Switch } from '@yama6a/reactkit/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@yama6a/reactkit/ui/tabs';
+import { tabsClass, tabsListVariants, tabsTriggerClass } from '@yama6a/reactkit/ui/tabs-variants';
 import { Textarea } from '@yama6a/reactkit/ui/textarea';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@yama6a/reactkit/ui/tooltip';
 import {
@@ -329,6 +330,22 @@ function TabsDemo() {
       <TabsContent value="rates">The current list rates of every bank.</TabsContent>
       <TabsContent value="history">The rates of the last 12 months.</TabsContent>
     </Tabs>
+  );
+}
+
+// A row of tab links as a server component renders it, with the classes of ui/tabs-variants.
+function TabLinksDemo() {
+  return (
+    <div data-orientation="horizontal" className={tabsClass}>
+      <nav className={tabsListVariants()}>
+        <a href="#rates" data-active aria-current="page" className={tabsTriggerClass}>
+          Rates
+        </a>
+        <a href="#history" className={tabsTriggerClass}>
+          History
+        </a>
+      </nav>
+    </div>
   );
 }
 
@@ -653,6 +670,7 @@ export const demos: { name: string; icon: LucideIcon; render: ComponentType; wid
   { name: 'switch', icon: ToggleRightIcon, render: SwitchDemo },
   { name: 'select', icon: ListIcon, render: SelectDemo },
   { name: 'tabs', icon: SquareStackIcon, render: TabsDemo },
+  { name: 'tabs-variants', icon: SquareStackIcon, render: TabLinksDemo },
   { name: 'tooltip', icon: InfoIcon, render: TooltipDemo },
   { name: 'popover', icon: MessageSquareIcon, render: PopoverDemo },
   { name: 'dropdown-menu', icon: EllipsisIcon, render: DropdownDemo },

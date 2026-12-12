@@ -43,6 +43,16 @@ describe('mockFetch', () => {
 
     expect(sentRequest(fetchMock).body).toBe(form);
   });
+
+  it('types the body as the test names it', async () => {
+    const fetchMock = mockFetch(jsonResponse({}));
+
+    await fetch(`${API}/v1/users`, { method: 'POST', body: JSON.stringify({ name: 'Anna' }) });
+
+    expect(sentRequest<{ name: string }>(fetchMock).body.name).toBe('Anna');
+    expect(sentRequests<{ name: string }>(fetchMock)[0].body.name).toBe('Anna');
+    expect(requestsTo<{ name: string }>(fetchMock, '/v1/users', 'POST')[0].body.name).toBe('Anna');
+  });
 });
 
 describe('mockRoutes', () => {
