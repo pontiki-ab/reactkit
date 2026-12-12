@@ -18,6 +18,7 @@ export {
   organization,
   organizationRef,
   qaPage,
+  webPage,
   webSite,
   webSiteRef,
   type CourseInput,
@@ -31,6 +32,7 @@ export {
   type NewsArticleInput,
   type OrganizationInput,
   type QaPageInput,
+  type WebPageInput,
   type WebSiteInput,
 } from './jsonld.js';
 export { robots } from './robots.js';

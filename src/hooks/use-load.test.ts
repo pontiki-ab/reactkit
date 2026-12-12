@@ -56,3 +56,43 @@ describe('useLoad', () => {
     expect(result.current.data).toBe('new');
   });
 });
+
+describe('useLoad refresh', () => {
+  it('keeps the last data when a refresh fails', async () => {
+    const load = vi
+      .fn<() => Promise<string>>()
+      .mockResolvedValueOnce('first')
+      .mockRejectedValueOnce(new Error('poll failed'))
+      .mockResolvedValueOnce('third');
+    const { result } = renderHook(() => useLoad(load, []));
+    await waitFor(() => expect(result.current.data).toBe('first'));
+
+    await act(() => result.current.refresh());
+
+    expect(result.current.data).toBe('first');
+    expect(result.current.failed).toBe(false);
+    expect(result.current.loading).toBe(false);
+
+    await act(() => result.current.refresh());
+
+    expect(result.current.data).toBe('third');
+  });
+
+  it('leaves loading off while a refresh runs', async () => {
+    const answer = deferred<string>();
+    const load = vi.fn<() => Promise<string>>().mockResolvedValueOnce('first');
+    const { result } = renderHook(() => useLoad(load, []));
+    await waitFor(() => expect(result.current.data).toBe('first'));
+    load.mockReturnValueOnce(answer.promise);
+
+    let refreshed: Promise<string | undefined> = Promise.resolve(undefined);
+    act(() => {
+      refreshed = result.current.refresh();
+    });
+
+    expect(result.current.loading).toBe(false);
+    await act(async () => answer.resolve('second'));
+    expect(await refreshed).toBe('second');
+    expect(result.current.data).toBe('second');
+  });
+});

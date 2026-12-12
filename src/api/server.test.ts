@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { MockRequest } from './mock.js';
-import { ApiError, createServerClient } from './server.js';
+import { ApiError } from './problem.js';
+import { createServerClient } from './server.js';
 
 const API = 'https://api.example.test';
 

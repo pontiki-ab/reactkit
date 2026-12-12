@@ -43,10 +43,27 @@ describe('formatTime', () => {
   });
 });
 
+describe('formatTime with a time zone', () => {
+  it('shows the time in the time zone it gets', () => {
+    expect(formatTime('en', '2026-11-28T23:30:00Z', 'Europe/Stockholm')).toMatch(
+      /^29 Nov 2026,? 00:30$/,
+    );
+  });
+
+  it('writes a dash for no time', () => {
+    expect(formatTime('en', null)).toBe('-');
+    expect(formatTime('en', undefined)).toBe('-');
+  });
+});
+
 describe('formatClock', () => {
   it('shows hours and minutes on a 24 hour clock', () => {
     expect(formatClock('en', '2026-12-11T07:07:00')).toBe('07:07');
     expect(formatClock('sv', '2026-12-11T19:45:00')).toBe('19:45');
+  });
+
+  it('shows the clock in the time zone it gets', () => {
+    expect(formatClock('sv', '2026-12-11T19:45:00Z', 'Europe/Stockholm')).toBe('20:45');
   });
 });
 
@@ -111,6 +128,13 @@ describe('formatCurrency', () => {
     expect(formatCurrency('en', 1150000, 'SEK', whole)).toBe(`kr${NBSP}1,150,000`);
     expect(formatCurrency('de', 1150.5, 'EUR')).toBe(`1.150,50${NBSP}€`);
     expect(formatCurrency('en', 0.54, 'USD')).toBe('$0.54');
+  });
+
+  it('puts the symbol after the number with symbolAfter', () => {
+    const after = { maximumFractionDigits: 0, symbolAfter: true };
+    expect(formatCurrency('en', 1150000, 'SEK', after)).toBe(`1,150,000${NBSP}kr`);
+    expect(formatCurrency('sv', 1150000, 'SEK', after)).toBe(`1${NBSP}150${NBSP}000${NBSP}kr`);
+    expect(formatCurrency('en', -500, 'SEK', after)).toBe(`-500${NBSP}kr`);
   });
 });
 

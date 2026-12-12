@@ -10,11 +10,12 @@ interface ExternalLinkProps {
 }
 
 // ExternalLink opens another site in a new tab. It ends with the external-link icon, as the UI
-// rules ask.
+// rules ask. The span keeps the icon from being the first element, so PageHeader keeps the text of
+// the link on a phone.
 export function ExternalLink({ href, className, children }: ExternalLinkProps) {
   return (
     <a href={href} target="_blank" rel="noreferrer" className={cn(linkClass, className)}>
-      {children}
+      <span>{children}</span>
       <ExternalLinkIcon className="ml-1 inline size-3.5 align-[-0.125em]" aria-hidden />
     </a>
   );

@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react';
-import { Bug } from 'lucide-react';
+import { Bug, Plus } from 'lucide-react';
 import { describe, expect, it } from 'vitest';
+import { Button } from '../ui/button.js';
+import { ExternalLink } from './external-link.js';
 import { PageHeader, PageTitleProvider } from './page-header.js';
 
 describe('PageHeader', () => {
@@ -47,5 +49,28 @@ describe('PageHeader', () => {
     expect(screen.getByText('Each column is one run.')).toBeTruthy();
     expect(screen.getByText('Took 14 s')).toBeTruthy();
     expect(container.querySelector('svg.lucide-bug')).toBeTruthy();
+  });
+
+  it('shrinks on a phone only an action that starts with its icon', () => {
+    render(
+      <PageHeader
+        title="Alert"
+        actions={
+          <>
+            <Button>
+              <Plus />
+              Create
+            </Button>
+            <ExternalLink href="https://grafana.example.test">Open in Grafana</ExternalLink>
+          </>
+        }
+      />,
+    );
+
+    const actions = screen.getByRole('button', { name: 'Create' }).parentElement!;
+    // The class names the selector, and jsdom runs it, as the phone rule does.
+    expect(actions.className).toContain('[&>:has(>svg:first-child)]:text-[0px]');
+    const shrunk = [...actions.querySelectorAll(':scope > :has(> svg:first-child)')];
+    expect(shrunk.map((action) => action.textContent)).toEqual(['Create']);
   });
 });

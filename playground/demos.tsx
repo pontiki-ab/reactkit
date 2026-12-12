@@ -87,7 +87,7 @@ import {
   SelectValue,
 } from '@yama6a/reactkit/ui/select';
 import { useLocale } from '@yama6a/reactkit/locale';
-import { MarkdownView } from '@yama6a/reactkit/markdown';
+import { MarkdownView, articleBodyClass } from '@yama6a/reactkit/markdown';
 import { Separator } from '@yama6a/reactkit/ui/separator';
 import {
   Sheet,
@@ -613,6 +613,18 @@ function MarkdownDemo() {
   return <MarkdownView source={REPORT} />;
 }
 
+// renderMarkdown of markdown/server runs on a server, so the demo holds HTML of the kind it writes.
+const ARTICLE_HTML = `<p>The Riksbank cut its policy rate to <strong>1.75 %</strong>. Most banks follow within a week.</p>
+<h2>What changes for savers</h2>
+<ul><li>Variable rates fall first.</li><li>Fixed terms keep their rate until they end.</li></ul>
+<blockquote>Compare the rates on <a href="#article-body">the savings page</a> before you move money.</blockquote>
+<table><thead><tr><th>Bank</th><th>Before</th><th>After</th></tr></thead>
+<tbody><tr><td>SEB</td><td>2.50 %</td><td>2.25 %</td></tr><tr><td>Nordea</td><td>2.35 %</td><td>2.10 %</td></tr></tbody></table>`;
+
+function ArticleBodyDemo() {
+  return <div className={articleBodyClass} dangerouslySetInnerHTML={{ __html: ARTICLE_HTML }} />;
+}
+
 // AppFrame shows the app demo of app-demo.tsx in a frame, in the locale and theme of the playground.
 function AppFrame({ page, title }: { page: string; title: string }) {
   const locale = useLocale();
@@ -688,6 +700,7 @@ export const demos: { name: string; icon: LucideIcon; render: ComponentType; wid
   { name: 'chart', icon: BarChart3Icon, render: ChartDemo },
   { name: 'sidebar', icon: PanelLeftIcon, render: SidebarDemo },
   { name: 'markdown', icon: FileTextIcon, render: MarkdownDemo },
+  { name: 'article-body', icon: FileTextIcon, render: ArticleBodyDemo },
   { name: 'LoginPage', icon: LogInIcon, render: LoginPageDemo, wide: true },
   { name: 'AppShell', icon: LayoutTemplateIcon, render: AppShellDemo, wide: true },
   { name: 'SiteHeader and SiteFooter', icon: PanelTopIcon, render: SiteLayoutDemo, wide: true },

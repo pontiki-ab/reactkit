@@ -82,6 +82,34 @@ export interface NamedPage {
   url: string;
 }
 
+export interface WebPageInput extends NamedPage {
+  siteUrl: string;
+  description: string;
+  inLanguage: string;
+  // about is the subject of the page, such as organizationRef(siteUrl) or a FinancialProduct.
+  about?: JsonLdData;
+  // mainEntity points at the main thing of the page, such as a Service block with its own @id.
+  mainEntity?: JsonLdRef;
+}
+
+// webPage describes one page. Its @id is the URL with #webpage, it is part of the WebSite, and the
+// Organization publishes it.
+export function webPage(input: WebPageInput): JsonLdData {
+  return {
+    '@context': CONTEXT,
+    '@type': 'WebPage',
+    '@id': `${input.url}#webpage`,
+    name: input.name,
+    description: input.description,
+    url: input.url,
+    inLanguage: input.inLanguage,
+    isPartOf: webSiteRef(input.siteUrl),
+    publisher: organizationRef(input.siteUrl),
+    ...(input.about && { about: input.about }),
+    ...(input.mainEntity && { mainEntity: input.mainEntity }),
+  };
+}
+
 export function breadcrumbList(crumbs: NamedPage[]): JsonLdData {
   return {
     '@context': CONTEXT,

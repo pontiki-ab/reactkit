@@ -13,8 +13,10 @@ export interface SetupDomOptions {
   actionIcons?: ActionIcons;
 }
 
-// setupDom prepares jsdom for the tests of an app. Call it once in the setup file of vitest.
+// setupDom prepares jsdom for the tests of an app. Call it once in the setup file of vitest. A test
+// file with the node environment has no window, so setupDom does nothing there.
 export function setupDom({ tokenKey, actionIcons }: SetupDomOptions = {}) {
+  if (typeof window === 'undefined') return;
   bridgeStorage();
   stubBrowserApis();
 
@@ -64,7 +66,8 @@ function bridgeStorage() {
 
 // jsdom lacks these browser APIs. The sidebar and the theme ask matchMedia for the phone width and
 // dark mode. The Radix menus and the charts measure through ResizeObserver. The Radix select and the
-// cmdk list call the pointer capture methods and scrollIntoView on open.
+// cmdk list call the pointer capture methods and scrollIntoView on open. A page shows a downloaded
+// image through an object URL.
 function stubBrowserApis() {
   window.matchMedia ??= (query: string) =>
     ({
@@ -87,4 +90,8 @@ function stubBrowserApis() {
   Element.prototype.hasPointerCapture ??= () => false;
   Element.prototype.releasePointerCapture ??= () => {};
   Element.prototype.scrollIntoView ??= () => {};
+
+  let objectUrls = 0;
+  URL.createObjectURL ??= () => `blob:test/${++objectUrls}`;
+  URL.revokeObjectURL ??= () => undefined;
 }

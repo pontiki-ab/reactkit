@@ -13,12 +13,13 @@ export function PageTitleProvider({ appName, children }: { appName: string; chil
 }
 
 // Below md, up to 2 actions stay on the title row and show only their icon. The text stays in the
-// button as its accessible name. An action without an icon keeps its text. With 3 or more, the
-// actions move to a row of their own under the description.
+// button as its accessible name. Only an action whose first element is an svg shrinks, so a link
+// with a trailing icon keeps its text. With 3 or more, the actions move to a row of their own under
+// the description.
 const actionsClass = [
   'flex flex-wrap items-center gap-2',
   'max-md:has-[>:nth-child(3)]:order-last max-md:has-[>:nth-child(3)]:basis-full',
-  'max-md:not-has-[>:nth-child(3)]:[&>:has(>svg)]:size-11 max-md:not-has-[>:nth-child(3)]:[&>:has(>svg)]:gap-0 max-md:not-has-[>:nth-child(3)]:[&>:has(>svg)]:p-0 max-md:not-has-[>:nth-child(3)]:[&>:has(>svg)]:text-[0px]',
+  'max-md:not-has-[>:nth-child(3)]:[&>:has(>svg:first-child)]:size-11 max-md:not-has-[>:nth-child(3)]:[&>:has(>svg:first-child)]:gap-0 max-md:not-has-[>:nth-child(3)]:[&>:has(>svg:first-child)]:p-0 max-md:not-has-[>:nth-child(3)]:[&>:has(>svg:first-child)]:text-[0px]',
 ].join(' ');
 
 interface PageHeaderProps {

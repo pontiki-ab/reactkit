@@ -64,17 +64,28 @@ export interface FeatureBoundaryOptions {
   allow?: Record<string, string[]>;
   // restrict goes into every rule, because ESLint keeps only one setting of a rule per file.
   restrict?: RestrictedImports;
+  // shared adds the rule for src/shared/: it imports no feature and no mocks/ file outside a test.
+  // true allows no app/ file. appImports names the app/ modules it may import.
+  shared?: true | { appImports: string[] };
 }
 
 const TEST_FILES = ['**/*.test.ts', '**/*.test.tsx'];
 
+const SHARED_DIR = 'src/shared';
+
+function appRule(appImports: string[]): string {
+  if (appImports.length === 0) return 'no app/ file';
+  return `from app/ only ${appImports.join(', ')}`;
+}
+
 function importRule(
+  lead: string,
   forbidden: string[],
   appImports: string[],
   restrict: RestrictedImports,
 ): Linter.RulesRecord {
   const folders = forbidden.length > 0 ? [`(^|/)(${forbidden.join('|')})/`] : [];
-  const app = `(^|/)app/(?!(${appImports.join('|')})(/|$))`;
+  const app = appImports.length > 0 ? `(^|/)app/(?!(${appImports.join('|')})(/|$))` : '(^|/)app/';
   return {
     'no-restricted-imports': [
       'error',
@@ -83,13 +94,35 @@ function importRule(
         patterns: [
           {
             regex: [...folders, app].join('|'),
-            message: `A feature imports only the features it may use, no mocks/ file outside a test, and from app/ only ${appImports.join(', ')}.`,
+            message: `${lead}, no mocks/ file outside a test, and ${appRule(appImports)}.`,
           },
           ...(restrict.patterns ?? []),
         ],
       },
     ],
   };
+}
+
+// boundary returns the rule for the files of dir, and the looser rule for its tests, which may read
+// the fixtures in mocks/. lead opens the message with what the folder may import.
+function boundary(
+  dir: string,
+  lead: string,
+  forbidden: string[],
+  appImports: string[],
+  restrict: RestrictedImports,
+): Linter.Config[] {
+  return [
+    {
+      files: [`${dir}/**`],
+      ignores: TEST_FILES,
+      rules: importRule(lead, ['mocks', ...forbidden], appImports, restrict),
+    },
+    {
+      files: TEST_FILES.map((test) => `${dir}/${test}`),
+      rules: importRule(lead, forbidden, appImports, restrict),
+    },
+  ];
 }
 
 export function featureBoundaries(
@@ -99,22 +132,23 @@ export function featureBoundaries(
     appImports = ['session'],
     allow = {},
     restrict = {},
+    shared,
   }: FeatureBoundaryOptions = {},
 ): Linter.Config[] {
-  return features.flatMap((feature) => {
-    const dir = `${root}/${feature}`;
+  const featureRules = features.flatMap((feature) => {
     const others = features.filter((f) => f !== feature && !allow[feature]?.includes(f));
-    return [
-      {
-        files: [`${dir}/**`],
-        ignores: TEST_FILES,
-        rules: importRule(['mocks', ...others], appImports, restrict),
-      },
-      // A test may read the fixtures in mocks/.
-      {
-        files: TEST_FILES.map((test) => `${dir}/${test}`),
-        rules: importRule(others, appImports, restrict),
-      },
-    ];
+    return boundary(
+      `${root}/${feature}`,
+      'A feature imports only the features it may use',
+      others,
+      appImports,
+      restrict,
+    );
   });
+  if (!shared) return featureRules;
+  const sharedAppImports = shared === true ? [] : shared.appImports;
+  return [
+    ...featureRules,
+    ...boundary(SHARED_DIR, 'shared/ imports no feature', features, sharedAppImports, restrict),
+  ];
 }

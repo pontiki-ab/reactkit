@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { LocaleProvider } from '../locale/index.js';
 import { Sidebar, SidebarMenuBadge, SidebarProvider } from '../ui/sidebar.js';
 import { TooltipProvider } from '../ui/tooltip.js';
-import { activePath, SidebarNav, type NavGroup } from './sidebar-nav.js';
+import { SidebarNav, type NavGroup } from './sidebar-nav.js';
 
 const GROUPS: NavGroup[] = [
   { items: [{ path: '/', label: 'Dashboard', icon: HouseIcon }] },
@@ -45,21 +45,6 @@ function current(): string[] {
     .filter((link) => link.getAttribute('aria-current') === 'page')
     .map((link) => link.textContent ?? '');
 }
-
-describe('activePath', () => {
-  const paths = ['/', '/news', '/news/tags'];
-
-  it.each([
-    ['/', '/'],
-    ['/news', '/news'],
-    ['/news/12', '/news'],
-    ['/news/tags/12', '/news/tags'],
-    ['/newsletter', undefined],
-    ['/users', undefined],
-  ])('picks the longest path that holds %s', (pathname, want) => {
-    expect(activePath(pathname, paths)).toBe(want);
-  });
-});
 
 describe('SidebarNav', () => {
   it('lists the groups in a labelled navigation with the badge of an item', () => {

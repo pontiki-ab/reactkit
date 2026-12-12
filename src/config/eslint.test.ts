@@ -94,4 +94,43 @@ describe('featureBoundaries', () => {
   ])('with restrict: %s imports %s, blocked %s', (file, source, want) => {
     expect(blocked(desktop, wails, file, source)).toBe(want);
   });
+
+  it.each([
+    ['src/shared/Notice.tsx', '@/runs/table', true],
+    ['src/shared/Notice.tsx', '../../brand/api', true],
+    ['src/shared/Notice.tsx', '@/app/session', true],
+    ['src/shared/Notice.tsx', '@/mocks/seed', true],
+    ['src/shared/Notice.tsx', '@/shared/ui', false],
+    ['src/shared/Notice.tsx', '@/generated/api', false],
+    ['src/shared/Notice.test.tsx', '@/mocks/seed', false],
+    ['src/shared/Notice.test.tsx', '@/runs/table', true],
+  ])('with shared: %s imports %s, blocked %s', (file, source, want) => {
+    expect(blocked(smm, { shared: true }, file, source)).toBe(want);
+  });
+
+  it.each([
+    ['src/shared/Select.tsx', '@/pages/catalog/list', true],
+    ['src/shared/Select.tsx', '../app/api/client', false],
+    ['src/shared/Select.tsx', '../app/router', true],
+  ])('with shared and its app imports: %s imports %s, blocked %s', (file, source, want) => {
+    const options = { ...pages, shared: { appImports: ['api', 'config'] } };
+    expect(blocked(sparfyren, options, file, source)).toBe(want);
+  });
+
+  it('keeps the restrict entries in the shared rule', () => {
+    expect(
+      blocked(desktop, { ...wails, shared: true }, 'src/shared/x.ts', '@wailsio/runtime'),
+    ).toBe(true);
+  });
+
+  it('names no empty list of app/ imports in its message', () => {
+    const [rule] = featureBoundaries(['news'], { appImports: [] });
+    const options = rule.rules?.['no-restricted-imports'] as [
+      string,
+      { patterns: { message: string }[] },
+    ];
+    expect(options[1].patterns[0].message).toBe(
+      'A feature imports only the features it may use, no mocks/ file outside a test, and no app/ file.',
+    );
+  });
 });

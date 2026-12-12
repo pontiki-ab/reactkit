@@ -60,6 +60,10 @@ export interface KitText {
   goBack: string;
   popularPages: string;
   pageFailed: string;
+  delete: string;
+  deleteNamed: string;
+  deleteQuestion: string;
+  deleted: string;
 }
 
 export const texts: Record<Locale, KitText> = {
@@ -127,6 +131,10 @@ export const texts: Record<Locale, KitText> = {
     goBack: 'Go back',
     popularPages: 'Popular pages',
     pageFailed: 'Something went wrong while showing the page. Try again in a moment.',
+    delete: 'Delete',
+    deleteNamed: 'Delete {what}',
+    deleteQuestion: 'Delete this {what}?',
+    deleted: '{what} deleted.',
   },
   de: {
     close: 'Schließen',
@@ -195,6 +203,10 @@ export const texts: Record<Locale, KitText> = {
     goBack: 'Zurück',
     popularPages: 'Beliebte Seiten',
     pageFailed: 'Beim Anzeigen der Seite ist etwas schiefgelaufen. Versuch es gleich noch einmal.',
+    delete: 'Löschen',
+    deleteNamed: '{what} löschen',
+    deleteQuestion: '{what} löschen?',
+    deleted: '{what} gelöscht.',
   },
   sv: {
     close: 'Stäng',
@@ -260,5 +272,9 @@ export const texts: Record<Locale, KitText> = {
     goBack: 'Gå tillbaka',
     popularPages: 'Populära sidor',
     pageFailed: 'Något gick fel när sidan skulle visas. Försök igen om en stund.',
+    delete: 'Ta bort',
+    deleteNamed: 'Ta bort {what}',
+    deleteQuestion: 'Ta bort {what}?',
+    deleted: '{what} har tagits bort.',
   },
 };

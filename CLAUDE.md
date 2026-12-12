@@ -11,14 +11,14 @@ A module is one folder under `src/`, or one file such as `src/theme.css`, with o
 | `config/`    | Tool configs that apps extend: eslint (`base`, `next`, `featureBoundaries`), prettier, tsconfig for Vite and Next     | yes    |
 | `theme.css`  | Token contract, `@theme inline` mapping, status tones, hover tokens, `.dark` variant, base layer                      | yes    |
 | `locale`     | `LocaleProvider`, `useLocale`, and in `texts.ts` the `en`, `de`, `sv` tables for every string reactkit shows          | yes    |
-| `ui`         | shadcn primitives used by 2 or more apps                                                                              | yes    |
+| `ui`         | shadcn primitives used by 2 or more apps. `nav-path.ts` holds the active link rule of `shell` and `sitelayout`        | yes    |
 | `components` | House components built from `ui`, one file per component                                                              | yes    |
 | `format`     | Dates, numbers, relative time, percent and currency                                                                   | yes    |
 | `hooks`      | Shared React hooks. `url-params.ts` is its own entry, because it needs `react-router-dom`                             | yes    |
-| `api`        | RFC 9457 problems, `ApiError`, fetch clients, download helpers. `server.ts` and `mock.ts` are entries of their own    | yes    |
+| `api`        | RFC 9457 problems, `ApiError`, paths, token store, downloads. `client.ts`, `server.ts`, `mock.ts` are own entries     | yes    |
 | `auth`       | Google sign-in: login page, token gate, sign-out, return path, session context                                        | yes    |
 | `shell`      | App shell, sidebar nav, top bar, user and theme menus, sign-out row, theme store, error pages                         | yes    |
-| `markdown`   | `MarkdownView` and server-side `renderMarkdown` in `server.ts`, its own entry                                         | yes    |
+| `markdown`   | `MarkdownView`, the article body class, and server-side `renderMarkdown` in `server.ts`, its own entry                | yes    |
 | `seo`        | Metadata helper, robots, sitemap, JSON-LD, RSS                                                                        | yes    |
 | `csp`        | Security headers and CSP builder for `next.config.ts`                                                                 | yes    |
 | `analytics`  | Umami loader and `trackEvent`                                                                                         | yes    |
@@ -52,7 +52,8 @@ Other folders:
 - `tsc` writes each `.d.ts` next to its `.js`, so an export needs no `types` condition.
 - `sideEffects` is `["**/*.css"]`. A module with a side effect on import breaks tree shaking in every app. Do not write one.
 - `files` is `dist` and `bin`, without the tests in `bin`. Nothing else ships.
-- A `ui` file that apps must not import gets a `null` entry in `exports`, so the `./ui/*` pattern does not publish it.
+- A `ui` file that apps must not import gets a `null` entry in `exports`, so the `./ui/*` pattern does not publish it. `ui/nav-path` is one.
+- `./api` imports no optional peer. `./api/client` holds the browser client, because it imports `sonner`.
 - Code that only a server runs, or that imports an optional peer, gets a second entry of its folder. So a Vite app never loads `sanitize-html`, and a Next.js app never loads `react-router-dom`. `auth` and `shell` import `react-router-dom` in their main entry, because only single-page apps import them. `sitelayout` imports `next/navigation.js` in its main entry, because only Next.js sites import it.
 - `"use client"` stays in `dist`. Every hook file starts with it, and so does every component file that uses state, effects, context or handlers. `format`, `api`, `markdown`, `seo`, `csp`, `LegalPage`, `SiteFooter`, `PageBreadcrumb` and `PageShell` have none, so a server component can call them.
 

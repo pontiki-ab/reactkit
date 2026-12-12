@@ -19,14 +19,6 @@ export function withParam(params: URLSearchParams, key: string, value: string): 
   return next;
 }
 
-// useUrlParam keeps a free text, such as a search field, in the address. The setter replaces the
-// history entry, so each typed letter does not add a step to the back button.
-export function useUrlParam(key: string): [string, (value: string) => void] {
-  const [params, setParams] = useSearchParams();
-  const set = (next: string) => setParams((prev) => withParam(prev, key, next), { replace: true });
-  return [params.get(key) ?? '', set];
-}
-
 // The setter writes an empty value for the fallback, so the default view keeps a clean address.
 export function useChoiceParam<T extends string>(
   key: string,

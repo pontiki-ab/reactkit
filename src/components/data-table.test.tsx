@@ -42,4 +42,42 @@ describe('DataTable', () => {
     );
     expect(container.querySelector('table')?.className).toContain('min-w-[40rem]');
   });
+
+  it('wraps the first cell on a phone instead of cutting it off', () => {
+    const { container } = render(
+      <DataTable columns={['Email']}>
+        <tr>
+          <td>anna.schmidt.with.a.long.address@example.de</td>
+        </tr>
+      </DataTable>,
+    );
+
+    const list = container.querySelector('table')?.className ?? '';
+    expect(list).toContain('max-md:[&_td:first-child]:wrap-anywhere');
+    expect(list).not.toContain('truncate');
+  });
+
+  it('puts a separator before a cell of line 2 that follows another cell of line 2', () => {
+    const { container } = render(
+      <DataTable columns={['Joined', 'Name', 'Email', 'Status', 'Role', '']}>
+        <tr>
+          <td>2026-12-01</td>
+          <td>Anna Schmidt</td>
+          <td>anna@example.de</td>
+          <td data-status>Active</td>
+          <td data-label="Role">Admin</td>
+          <td>
+            <button>Edit</button>
+          </td>
+        </tr>
+      </DataTable>,
+    );
+
+    const list = container.querySelector('table')?.className ?? '';
+    const variant = list.match(/max-md:\[(&_td[^\s]*~td[^\s]*)\]:border-l/)?.[1];
+    expect(variant).toBeDefined();
+    const selector = variant!.replaceAll('_', ' ').replace('&', ':scope');
+    const separated = [...container.querySelector('table')!.querySelectorAll(selector)];
+    expect(separated.map((cell) => cell.textContent)).toEqual(['anna@example.de', 'Admin']);
+  });
 });

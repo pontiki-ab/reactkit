@@ -12,6 +12,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '../ui/sidebar.js';
+import { activePath } from '../ui/nav-path.js';
 
 export interface NavItem {
   path: string;
@@ -24,14 +25,6 @@ export interface NavItem {
 export interface NavGroup {
   label?: string;
   items: NavItem[];
-}
-
-// activePath returns the longest path that holds the page, so /news/tags wins over /news on
-// /news/tags/12. The path / holds only the page /.
-export function activePath(pathname: string, paths: string[]): string | undefined {
-  const holds = (path: string) =>
-    path === '/' ? pathname === '/' : pathname === path || pathname.startsWith(`${path}/`);
-  return paths.filter(holds).sort((a, b) => b.length - a.length)[0];
 }
 
 // SidebarNav is the main menu of the sidebar. Tight groups keep 20 items on a screen 900 px high.
