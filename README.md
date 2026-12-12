@@ -739,6 +739,7 @@ setupDom({ tokenKey: 'shop.sessionToken', actionIcons: APP_ACTION_ICONS });
 
 - A route key of `mockRoutes` and the path of `requestsTo` leave out a leading `/api`, so they read as the paths in the spec: `GET /v1/users` matches `https://api.example.com/api/v1/users`.
 - A request without a method reports `GET`, as fetch sends it.
+- `sentRequest`, `sentRequests` and `requestsTo` take the type of the body, such as `sentRequest<{ id: string }>(fetchMock).body.id`. They do not check it.
 - Install `vitest` and `@testing-library/react`. `testing/router` also needs `react-router-dom`.
 
 ## mocks
