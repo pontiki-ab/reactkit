@@ -1,51 +1,18 @@
 import { toast } from 'sonner';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  brokenResponse,
+  FakeXhr,
+  jsonResponse,
+  mockFetch,
+  problemResponse,
+  sentRequest,
+} from '../testing/index.js';
 import { createClient } from './client.js';
 import { ApiError } from './problem.js';
 
 const API = 'https://api.example.test/api';
 const TOKEN_KEY = 'test.sessionToken';
-
-function jsonResponse(body: unknown, status = 200, contentType = 'application/json') {
-  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': contentType } });
-}
-
-function problemResponse(status: number, detail: string, code: string | null = null) {
-  return jsonResponse(
-    { type: 'about:blank', title: 'Error', status, detail, instance: null, code },
-    status,
-    'application/problem+json',
-  );
-}
-
-// brokenResponse answers 200 with a first chunk of the body, then breaks off, as a dropped connection does.
-function brokenResponse() {
-  const body = new ReadableStream<Uint8Array>({
-    start(controller) {
-      controller.enqueue(new TextEncoder().encode('{"user":'));
-      controller.error(new TypeError('network error'));
-    },
-  });
-  return new Response(body, { status: 200, headers: { 'Content-Type': 'application/json' } });
-}
-
-function mockFetch(...responses: Response[]) {
-  const fetchMock = vi.fn<typeof fetch>();
-  for (const response of responses) fetchMock.mockResolvedValueOnce(response);
-  vi.stubGlobal('fetch', fetchMock);
-  return fetchMock;
-}
-
-function sentRequest(fetchMock: ReturnType<typeof mockFetch>, call = 0) {
-  const [url, init] = fetchMock.mock.calls[call];
-  return {
-    url: String(url),
-    method: init?.method,
-    credentials: init?.credentials,
-    headers: (init?.headers ?? {}) as Record<string, string>,
-    body: typeof init?.body === 'string' ? JSON.parse(init.body) : init?.body,
-  };
-}
 
 function errorToasts(): string[] {
   const messages: string[] = [];
@@ -56,46 +23,6 @@ function errorToasts(): string[] {
   return messages;
 }
 
-// FakeXhr stands in for XMLHttpRequest. It answers with the status and body of the test, after one
-// progress event. hold keeps the request open, so a test can end it with onerror.
-class FakeXhr {
-  static last: FakeXhr;
-  static status = 200;
-  static body = '';
-  static hold = false;
-  method = '';
-  url = '';
-  withCredentials = false;
-  headers: Record<string, string> = {};
-  sent: unknown;
-  status = 0;
-  responseText = '';
-  upload: {
-    onprogress?: (e: { lengthComputable: boolean; loaded: number; total: number }) => void;
-  } = {};
-  onload?: () => void;
-  onerror?: () => void;
-
-  constructor() {
-    FakeXhr.last = this;
-  }
-  open(method: string, url: string) {
-    this.method = method;
-    this.url = url;
-  }
-  setRequestHeader(name: string, value: string) {
-    this.headers[name] = value;
-  }
-  send(body: unknown) {
-    this.sent = body;
-    if (FakeXhr.hold) return;
-    this.upload.onprogress?.({ lengthComputable: true, loaded: 5, total: 10 });
-    this.status = FakeXhr.status;
-    this.responseText = FakeXhr.body;
-    this.onload?.();
-  }
-}
-
 const onUnauthorized = vi.fn();
 const client = createClient({ baseUrl: API, auth: 'bearer', tokenKey: TOKEN_KEY, onUnauthorized });
 
@@ -104,8 +31,6 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  localStorage.clear();
-  sessionStorage.clear();
   onUnauthorized.mockReset();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
@@ -354,9 +279,6 @@ describe('upload', () => {
   };
 
   beforeEach(() => {
-    FakeXhr.status = 200;
-    FakeXhr.body = '';
-    FakeXhr.hold = false;
     vi.stubGlobal('XMLHttpRequest', FakeXhr);
   });
 

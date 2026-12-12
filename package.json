@@ -23,6 +23,7 @@
     "./theme.css": "./dist/theme.css",
     "./locale": "./dist/locale/index.js",
     "./ui/*": "./dist/ui/*.js",
+    "./components/*": "./dist/components/*.js",
     "./format": "./dist/format/index.js",
     "./hooks": "./dist/hooks/index.js",
     "./hooks/url-params": "./dist/hooks/url-params.js",
@@ -30,7 +31,10 @@
     "./api/server": "./dist/api/server.js",
     "./api/mock": "./dist/api/mock.js",
     "./markdown": "./dist/markdown/index.js",
-    "./markdown/server": "./dist/markdown/server.js"
+    "./markdown/server": "./dist/markdown/server.js",
+    "./testing": "./dist/testing/index.js",
+    "./testing/router": "./dist/testing/router.js",
+    "./mocks": "./dist/mocks/index.js"
   },
   "publishConfig": {
     "access": "public"
@@ -47,17 +51,24 @@
     "dev": "vite playground"
   },
   "peerDependencies": {
+    "@testing-library/react": "^16.0.0",
     "eslint": "^10.0.0",
     "eslint-config-next": "^16.0.0",
     "lucide-react": "^1.0.0",
+    "msw": "^3.0.0",
     "radix-ui": "^1.4.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-router-dom": "^7.0.0",
     "recharts": "^3.8.0",
-    "sonner": "^2.0.0"
+    "sonner": "^2.0.0",
+    "vitest": "^5.0.0",
+    "zod": "^4.0.0"
   },
   "peerDependenciesMeta": {
+    "@testing-library/react": {
+      "optional": true
+    },
     "eslint": {
       "optional": true
     },
@@ -65,6 +76,9 @@
       "optional": true
     },
     "lucide-react": {
+      "optional": true
+    },
+    "msw": {
       "optional": true
     },
     "radix-ui": {
@@ -77,6 +91,12 @@
       "optional": true
     },
     "sonner": {
+      "optional": true
+    },
+    "vitest": {
+      "optional": true
+    },
+    "zod": {
       "optional": true
     }
   },
@@ -110,6 +130,7 @@
     "eslint": "^10.17.0",
     "jsdom": "^31.2.0",
     "lucide-react": "^1.91.0",
+    "msw": "^3.0.10",
     "prettier": "^3.10.2",
     "publint": "^0.3.25",
     "radix-ui": "^1.8.4",
@@ -121,6 +142,7 @@
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3",
     "vite": "^8.4.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
   }
 }
