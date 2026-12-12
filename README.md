@@ -29,7 +29,7 @@ npm install @yama6a/reactkit
 | `@yama6a/reactkit/api/server`                | `createServerClient`, the client of a Next.js server render, plus `ApiError`, `apiPath` and `withQuery`             |
 | `@yama6a/reactkit/api/mock`                  | `isMockMode` and `findFixture` for the mock mode of a data site                                                     |
 | `@yama6a/reactkit/auth`                      | `LoginPage`, `RequireToken`, `useSignOut`, `createSession` and the return path of the Google sign-in                |
-| `@yama6a/reactkit/shell`                     | `AppShell`, `SidebarNav`, `TopBar`, `UserMenu`, `ThemeMenu`, `NotFoundPage`, `ErrorBoundary`                        |
+| `@yama6a/reactkit/shell`                     | `AppShell`, `SidebarNav`, `TopBar`, `UserMenu`, `SignOutRow`, `ThemeMenu`, `NotFoundPage`, `ErrorBoundary`          |
 | `@yama6a/reactkit/markdown`                  | `MarkdownView`, a React component for Markdown that a person or a model wrote                                       |
 | `@yama6a/reactkit/markdown/server`           | `renderMarkdown`, which turns an article body into sanitized HTML on the server                                     |
 | `@yama6a/reactkit/seo`                       | `createSeo` for the page metadata and sitemap, `robots`, the JSON-LD builders, `JsonLd` and `rssFeed`               |
@@ -475,6 +475,7 @@ export function Layout() {
 | `SidebarNav`                             | the main menu from `groups` of `NavGroup { label?, items }`. A `NavItem` is `{ path, label, icon, badge? }`                                    |
 | `TopBar`                                 | the sidebar button, the `title`, and `actions` at the right end                                                                                |
 | `UserMenu`                               | the person in the sidebar footer. `children` are menu items above Sign out. `detail` adds a line, such as the role                             |
+| `SignOutRow`                             | a sidebar footer row with Sign out alone, for an app whose API names no signed-in person. It takes `onSignOut`                                 |
 | `ThemeMenu`, `ThemeMenuItems`            | the choice light, dark or system. `ThemeMenu` is a sidebar row of its own. `ThemeMenuItems` goes inside a `UserMenu`                           |
 | `useTheme(key)`, `setTheme(key, choice)` | the theme store under a localStorage key. It sets the class `dark` on `<html>`                                                                 |
 | `NotFoundPage`                           | the page of the route `*`, with a link to `/`. `appName` names the app in the tab                                                              |
