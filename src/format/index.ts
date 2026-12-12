@@ -28,20 +28,34 @@ export function formatPercent(locale: Locale, value: number, digits?: FractionDi
   return `${formatNumber(locale, value, digits)}${NBSP}%`;
 }
 
+export interface CurrencyOptions extends FractionDigits {
+  // symbolAfter puts the symbol after the number in every language, so 1150000 SEK shows as
+  // 1,150,000 kr in English too.
+  symbolAfter?: boolean;
+}
+
 // formatCurrency takes an ISO 4217 code such as SEK. Intl places the symbol and glues it with a
 // no-break space, so 1150000 SEK shows as 1 150 000 kr in Swedish and kr 1,150,000 in English.
 export function formatCurrency(
   locale: Locale,
   amount: number,
   currency: string,
-  digits?: FractionDigits,
+  { symbolAfter = false, ...digits }: CurrencyOptions = {},
 ): string {
-  return new Intl.NumberFormat(languageTag(locale), {
+  const format = new Intl.NumberFormat(languageTag(locale), {
     style: 'currency',
     currency,
     currencyDisplay: 'narrowSymbol',
     ...digits,
-  }).format(amount);
+  });
+  if (!symbolAfter) return format.format(amount);
+  const parts = format.formatToParts(amount);
+  const symbol = parts.find((part) => part.type === 'currency')?.value ?? currency;
+  const number = parts
+    .filter((part) => part.type !== 'currency' && !(part.type === 'literal' && !part.value.trim()))
+    .map((part) => part.value)
+    .join('');
+  return `${number}${NBSP}${symbol}`;
 }
 
 // formatFileSize picks kB below 1 MB, so a small file does not read 0.0 MB.
@@ -65,19 +79,27 @@ export function formatDuration(locale: Locale, ms: number): string {
   return rest === 0 ? hours : `${hours} ${rest}${NBSP}min`;
 }
 
-// formatTime shows the date and the time of a timestamp, in the time zone of the browser.
-export function formatTime(locale: Locale, iso: string): string {
+// formatTime shows the date and the time of a timestamp, or - for none. Without timeZone it uses the
+// time zone of the browser. A server render runs in UTC, so it passes the time zone of its readers.
+export function formatTime(
+  locale: Locale,
+  iso: string | null | undefined,
+  timeZone?: string,
+): string {
+  if (iso == null) return '-';
   return new Date(iso).toLocaleString(languageTag(locale), {
     dateStyle: 'medium',
     timeStyle: 'short',
+    timeZone,
   });
 }
 
-// formatClock shows the hours and minutes of a timestamp, in the time zone of the browser.
-export function formatClock(locale: Locale, iso: string): string {
+// formatClock shows the hours and minutes of a timestamp. timeZone works as in formatTime.
+export function formatClock(locale: Locale, iso: string, timeZone?: string): string {
   return new Date(iso).toLocaleTimeString(languageTag(locale), {
     hour: '2-digit',
     minute: '2-digit',
+    timeZone,
   });
 }
 
@@ -102,10 +124,8 @@ export function formatShortDay(locale: Locale, day: string): string {
 // formatDate shows a day or a timestamp as a long date. A bare day such as 2026-12-09 stays that day
 // in every time zone. A server runs in UTC, so a server render passes the time zone of its readers.
 export function formatDate(locale: Locale, value: string, timeZone?: string): string {
-  return new Intl.DateTimeFormat(languageTag(locale), {
-    dateStyle: 'long',
-    timeZone: BARE_DAY.test(value) ? 'UTC' : timeZone,
-  }).format(new Date(value));
+  if (BARE_DAY.test(value)) return utcDay(locale, value, { dateStyle: 'long' });
+  return new Date(value).toLocaleDateString(languageTag(locale), { dateStyle: 'long', timeZone });
 }
 
 const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
