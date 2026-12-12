@@ -10,7 +10,7 @@ function blocked(
 ): boolean {
   const linter = new Linter({ cwd: '/app' });
   // A files pattern that ends in /** never selects a file for linting by itself. base does that in an app.
-  const configs = [{ files: ['**/*.tsx'] }, ...featureBoundaries(features, options)];
+  const configs = [{ files: ['**/*.{ts,tsx}'] }, ...featureBoundaries(features, options)];
   const messages = linter.verify(
     `import x from '${source}';\nexport default x;\n`,
     configs,
@@ -33,6 +33,9 @@ describe('featureBoundaries', () => {
     ['src/runs/RunsPage.tsx', '@/brandkit/x', false],
     ['src/runs/RunsPage.tsx', 'react', false],
     ['src/shared/Notice.tsx', '@/runs/table', false],
+    ['src/runs/RunsPage.test.tsx', '@/mocks/seed', false],
+    ['src/runs/RunsPage.test.tsx', '@/brand/api', true],
+    ['src/runs/RunsPage.test.tsx', '@/app/router', true],
   ])('feature folders under src/: %s imports %s, blocked %s', (file, source, want) => {
     expect(blocked(smm, undefined, file, source)).toBe(want);
   });
@@ -50,5 +53,25 @@ describe('featureBoundaries', () => {
     ['src/news/NewsPage.tsx', '@/pages/catalog/list', false],
   ])('feature folders under src/pages/: %s imports %s, blocked %s', (file, source, want) => {
     expect(blocked(sparfyren, pages, file, source)).toBe(want);
+  });
+
+  const site = ['rates', 'finder', 'home', 'news'];
+  const allowed = {
+    appImports: [],
+    allow: { finder: ['rates'], home: ['rates', 'finder'], news: ['rates', 'finder', 'home'] },
+  };
+
+  it.each([
+    ['src/finder/form.tsx', '@/rates/table', false],
+    ['src/finder/form.tsx', '@/home/hero', true],
+    ['src/home/hero.tsx', '@/finder/query', false],
+    ['src/home/hero.tsx', '@/news/list', true],
+    ['src/rates/table.tsx', '@/finder/query', true],
+    ['src/rates/table.tsx', '@/app/layout', true],
+    ['src/news/list.tsx', '@/mocks/news', true],
+    ['src/news/list.test.ts', '@/mocks/news', false],
+    ['src/rates/table.test.ts', '@/finder/query', true],
+  ])('with allow: %s imports %s, blocked %s', (file, source, want) => {
+    expect(blocked(site, allowed, file, source)).toBe(want);
   });
 });
