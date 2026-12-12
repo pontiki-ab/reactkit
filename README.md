@@ -494,6 +494,8 @@ export function Layout() {
 | `markdown/server` | server only        | `renderMarkdown(source, options)`, an article body of a public site     |
 
 - `MarkdownView` drops raw HTML. Only http and https links work, and each opens in a new tab. It renders GitHub tables and task lists.
+- `onLinkClick(href)` opens a link in place of the new tab. The link then has no `target="_blank"`. A Wails window cannot open a new tab, so a desktop app passes a function that opens the system browser. Only a client component can pass it.
+- `skipImages` drops each image with its alt text. Use it where the CSP blocks the image hosts, so no image shows broken.
 - `renderMarkdown` returns HTML for `dangerouslySetInnerHTML`. It shows raw HTML as text, and keeps only the tags of an article. A link keeps only an http, https, mailto or site-relative target. A `#` heading becomes an h2, because the page title is the h1.
 - `siteUrl` names the own site. A link to another host gets `rel="noopener noreferrer"`. The host with and without `www.` counts as the same.
 - No image renders unless `imageResolver(src, alt)` returns `{ src, width, height, className }` for it. bolan-fe resolves `![SEB](bank:seb)` to a bank logo this way.
