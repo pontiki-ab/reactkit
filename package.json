@@ -24,6 +24,7 @@
     "./theme.css": "./dist/theme.css",
     "./locale": "./dist/locale/index.js",
     "./ui/*": "./dist/ui/*.js",
+    "./ui/nav-path": null,
     "./components/*": "./dist/components/*.js",
     "./format": "./dist/format/index.js",
     "./hooks": "./dist/hooks/index.js",
