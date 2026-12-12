@@ -50,6 +50,16 @@ export interface KitText {
   formInvalid: string;
   formFailed: string;
   lastUpdated: string;
+  menu: string;
+  closeMenu: string;
+  switchLanguage: string;
+  home: string;
+  breadcrumb: string;
+  copyright: string;
+  pageNotFoundBody: string;
+  goBack: string;
+  popularPages: string;
+  pageFailed: string;
 }
 
 export const texts: Record<Locale, KitText> = {
@@ -106,6 +116,17 @@ export const texts: Record<Locale, KitText> = {
     formFailed:
       'Something went wrong and nothing was sent. What you wrote is still here. Try again in a moment.',
     lastUpdated: 'Last updated',
+    menu: 'Menu',
+    closeMenu: 'Close the menu',
+    switchLanguage: 'Switch language to {language}',
+    home: 'Home',
+    breadcrumb: 'Breadcrumb',
+    copyright: 'Copyright {year} {brand}',
+    pageNotFoundBody:
+      'The address does not match any page. Go to the start page and try from there.',
+    goBack: 'Go back',
+    popularPages: 'Popular pages',
+    pageFailed: 'Something went wrong while showing the page. Try again in a moment.',
   },
   de: {
     close: 'Schließen',
@@ -163,6 +184,17 @@ export const texts: Record<Locale, KitText> = {
     formFailed:
       'Etwas ist schiefgelaufen, und nichts wurde gesendet. Dein Text ist noch da. Versuch es gleich noch einmal.',
     lastUpdated: 'Zuletzt aktualisiert am',
+    menu: 'Menü',
+    closeMenu: 'Menü schließen',
+    switchLanguage: 'Sprache wechseln zu {language}',
+    home: 'Startseite',
+    breadcrumb: 'Brotkrümelnavigation',
+    copyright: 'Copyright {year} {brand}',
+    pageNotFoundBody:
+      'Die Adresse passt zu keiner Seite. Geh zur Startseite und versuch es von dort.',
+    goBack: 'Zurück',
+    popularPages: 'Beliebte Seiten',
+    pageFailed: 'Beim Anzeigen der Seite ist etwas schiefgelaufen. Versuch es gleich noch einmal.',
   },
   sv: {
     close: 'Stäng',
@@ -217,5 +249,16 @@ export const texts: Record<Locale, KitText> = {
     formFailed:
       'Något gick fel och inget skickades. Det du skrev finns kvar. Försök igen om en stund.',
     lastUpdated: 'Senast uppdaterad',
+    menu: 'Meny',
+    closeMenu: 'Stäng menyn',
+    switchLanguage: 'Byt språk till {language}',
+    home: 'Start',
+    breadcrumb: 'Brödsmulor',
+    copyright: 'Copyright {year} {brand}',
+    pageNotFoundBody:
+      'Adressen stämmer inte med någon sida. Gå till startsidan och försök därifrån.',
+    goBack: 'Gå tillbaka',
+    popularPages: 'Populära sidor',
+    pageFailed: 'Något gick fel när sidan skulle visas. Försök igen om en stund.',
   },
 };

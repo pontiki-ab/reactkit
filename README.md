@@ -1,6 +1,6 @@
 # reactkit
 
-React code that the yama6a frontends share. Today it holds the ESLint, Prettier and TypeScript configs, the Tailwind theme, the text tables, the shadcn primitives, the house components, the formatting functions, the shared hooks, the API clients, the Google sign-in, the app shell of a single-page app, the Markdown renderers, the parts of a public Next.js site and the test and mock helpers. The site layout follows.
+React code that the yama6a frontends share. Today it holds the ESLint, Prettier and TypeScript configs, the Tailwind theme, the text tables, the shadcn primitives, the house components, the formatting functions, the shared hooks, the API clients, the Google sign-in, the app shell of a single-page app, the Markdown renderers, the parts and the page frame of a public Next.js site, and the test and mock helpers.
 
 ## Install
 
@@ -11,36 +11,37 @@ npm install @yama6a/reactkit
 - ESM only. Each module has its own import path, such as `@yama6a/reactkit/config/eslint`. The package has no root import.
 - React 19 and Tailwind 4. The theme and the `ui` modules need both.
 
-| Import                                       | What it holds                                                                                                       |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `@yama6a/reactkit/config/eslint`             | `base` for a Vite app, `next()` for a Next.js app, `featureBoundaries` for the import rules between feature folders |
-| `@yama6a/reactkit/config/prettier`           | the Prettier config of every yama6a frontend                                                                        |
-| `@yama6a/reactkit/config/tsconfig/vite.json` | the compiler options of a Vite app                                                                                  |
-| `@yama6a/reactkit/config/tsconfig/next.json` | the compiler options of a Next.js app                                                                               |
-| `@yama6a/reactkit/theme.css`                 | the Tailwind theme: token mapping, status tones, hover tokens, `.dark` variant, base layer                          |
-| `@yama6a/reactkit/locale`                    | `LocaleProvider` and `useKitText()`, the English, German and Swedish texts of the reactkit components               |
-| `@yama6a/reactkit/ui/<name>`                 | one shadcn primitive per file, such as `ui/button` or `ui/dialog`                                                   |
-| `@yama6a/reactkit/ui/cn`                     | `cn()`, which joins class names with clsx and resolves Tailwind conflicts with tailwind-merge                       |
-| `@yama6a/reactkit/components/<name>`         | one house component per file, such as `components/page-header` or `components/data-table`                           |
-| `@yama6a/reactkit/format`                    | numbers, percent, currency, file sizes, durations, dates and relative time in the language of a locale              |
-| `@yama6a/reactkit/hooks`                     | `useLoad`, `useLoadMore`, `useAction`, `usePolling`, `usePageTitle` and the media query hooks                       |
-| `@yama6a/reactkit/hooks/url-params`          | `useUrlParam` and `useChoiceParam`, which keep a filter in the address with react-router                            |
-| `@yama6a/reactkit/api`                       | `createClient`, the browser client of an app API, plus `ApiError`, `apiPath`, `withQuery` and `saveFile`            |
-| `@yama6a/reactkit/api/server`                | `createServerClient`, the client of a Next.js server render, plus `ApiError`, `apiPath` and `withQuery`             |
-| `@yama6a/reactkit/api/mock`                  | `isMockMode` and `findFixture` for the mock mode of a data site                                                     |
-| `@yama6a/reactkit/auth`                      | `LoginPage`, `RequireToken`, `useSignOut`, `createSession` and the return path of the Google sign-in                |
-| `@yama6a/reactkit/shell`                     | `AppShell`, `SidebarNav`, `TopBar`, `UserMenu`, `ThemeMenu`, `NotFoundPage`, `ErrorBoundary`                        |
-| `@yama6a/reactkit/markdown`                  | `MarkdownView`, a React component for Markdown that a person or a model wrote                                       |
-| `@yama6a/reactkit/markdown/server`           | `renderMarkdown`, which turns an article body into sanitized HTML on the server                                     |
-| `@yama6a/reactkit/seo`                       | `createSeo` for the page metadata and sitemap, `robots`, the JSON-LD builders, `JsonLd` and `rssFeed`               |
-| `@yama6a/reactkit/csp`                       | `securityHeaders` and `contentSecurityPolicy`, for `headers()` in `next.config.ts`                                  |
-| `@yama6a/reactkit/analytics`                 | `Umami`, which loads the Umami tracker, and `trackEvent`                                                            |
-| `@yama6a/reactkit/turnstile`                 | `TurnstileField`, `useTurnstileToken` and `formFailure`, the Cloudflare Turnstile check of a form                   |
-| `@yama6a/reactkit/legal`                     | `LegalPage`, `legalMetadata`, `ObfuscatedEmail` and `PostalAddress`                                                 |
-| `@yama6a/reactkit/testing`                   | `setupDom` for the vitest setup file, the fetch, XHR, IntersectionObserver and download stubs                       |
-| `@yama6a/reactkit/testing/router`            | `renderAt`, `renderRoutes` and `Address`, which render a page inside a router                                       |
-| `@yama6a/reactkit/testing/playwright`        | the Playwright `test` of a site, `jsonLd`, `jsonLdTypes` and `fakeTurnstile`                                        |
-| `@yama6a/reactkit/mocks`                     | the msw responders and `startMocks`, for the mock mode of a single-page app                                         |
+| Import                                       | What it holds                                                                                                               |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `@yama6a/reactkit/config/eslint`             | `base` for a Vite app, `next()` for a Next.js app, `featureBoundaries` for the import rules between feature folders         |
+| `@yama6a/reactkit/config/prettier`           | the Prettier config of every yama6a frontend                                                                                |
+| `@yama6a/reactkit/config/tsconfig/vite.json` | the compiler options of a Vite app                                                                                          |
+| `@yama6a/reactkit/config/tsconfig/next.json` | the compiler options of a Next.js app                                                                                       |
+| `@yama6a/reactkit/theme.css`                 | the Tailwind theme: token mapping, status tones, hover tokens, `.dark` variant, base layer                                  |
+| `@yama6a/reactkit/locale`                    | `LocaleProvider` and `useKitText()`, the English, German and Swedish texts of the reactkit components                       |
+| `@yama6a/reactkit/ui/<name>`                 | one shadcn primitive per file, such as `ui/button` or `ui/dialog`                                                           |
+| `@yama6a/reactkit/ui/cn`                     | `cn()`, which joins class names with clsx and resolves Tailwind conflicts with tailwind-merge                               |
+| `@yama6a/reactkit/components/<name>`         | one house component per file, such as `components/page-header` or `components/data-table`                                   |
+| `@yama6a/reactkit/format`                    | numbers, percent, currency, file sizes, durations, dates and relative time in the language of a locale                      |
+| `@yama6a/reactkit/hooks`                     | `useLoad`, `useLoadMore`, `useAction`, `usePolling`, `usePageTitle` and the media query hooks                               |
+| `@yama6a/reactkit/hooks/url-params`          | `useUrlParam` and `useChoiceParam`, which keep a filter in the address with react-router                                    |
+| `@yama6a/reactkit/api`                       | `createClient`, the browser client of an app API, plus `ApiError`, `apiPath`, `withQuery` and `saveFile`                    |
+| `@yama6a/reactkit/api/server`                | `createServerClient`, the client of a Next.js server render, plus `ApiError`, `apiPath` and `withQuery`                     |
+| `@yama6a/reactkit/api/mock`                  | `isMockMode` and `findFixture` for the mock mode of a data site                                                             |
+| `@yama6a/reactkit/auth`                      | `LoginPage`, `RequireToken`, `useSignOut`, `createSession` and the return path of the Google sign-in                        |
+| `@yama6a/reactkit/shell`                     | `AppShell`, `SidebarNav`, `TopBar`, `UserMenu`, `ThemeMenu`, `NotFoundPage`, `ErrorBoundary`                                |
+| `@yama6a/reactkit/markdown`                  | `MarkdownView`, a React component for Markdown that a person or a model wrote                                               |
+| `@yama6a/reactkit/markdown/server`           | `renderMarkdown`, which turns an article body into sanitized HTML on the server                                             |
+| `@yama6a/reactkit/seo`                       | `createSeo` for the page metadata and sitemap, `robots`, the JSON-LD builders, `JsonLd` and `rssFeed`                       |
+| `@yama6a/reactkit/csp`                       | `securityHeaders` and `contentSecurityPolicy`, for `headers()` in `next.config.ts`                                          |
+| `@yama6a/reactkit/analytics`                 | `Umami`, which loads the Umami tracker, and `trackEvent`                                                                    |
+| `@yama6a/reactkit/turnstile`                 | `TurnstileField`, `useTurnstileToken` and `formFailure`, the Cloudflare Turnstile check of a form                           |
+| `@yama6a/reactkit/legal`                     | `LegalPage`, `legalMetadata`, `ObfuscatedEmail` and `PostalAddress`                                                         |
+| `@yama6a/reactkit/sitelayout`                | `SiteHeader`, `SiteFooter`, `PageBreadcrumb`, `PageShell`, `HydrationMarker`, `SiteNotFound` and `SiteError` of a data site |
+| `@yama6a/reactkit/testing`                   | `setupDom` for the vitest setup file, the fetch, XHR, IntersectionObserver and download stubs                               |
+| `@yama6a/reactkit/testing/router`            | `renderAt`, `renderRoutes` and `Address`, which render a page inside a router                                               |
+| `@yama6a/reactkit/testing/playwright`        | the Playwright `test` of a site, `jsonLd`, `jsonLdTypes` and `fakeTurnstile`                                                |
+| `@yama6a/reactkit/mocks`                     | the msw responders and `startMocks`, for the mock mode of a single-page app                                                 |
 
 ## config
 
@@ -688,6 +689,93 @@ import { LegalPage } from '@yama6a/reactkit/legal';
 - `ObfuscatedEmail` joins `user` and `domain` in the browser after hydration. The HTML that a scraper reads holds no address. Before hydration it shows nothing.
 - `PostalAddress` puts each of its `lines` on a line of its own, such as in an Impressum.
 
+## sitelayout
+
+The frame of every page of a public Next.js data site: header, footer, breadcrumb, language toggle, 404 page and error page.
+
+The header is a client component, and its props hold components and functions. A server layout cannot pass those to a client component, so the site wraps it in a `'use client'` file of its own:
+
+```tsx
+// src/shared/layout/header.tsx of a next-intl site
+'use client';
+
+import { SiteHeader, type SiteNavEntry } from '@yama6a/reactkit/sitelayout';
+import { PiggyBank, Search } from 'lucide-react';
+import { useParams } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { Link, getPathname, usePathname } from '@/i18n/navigation';
+import { locales } from '@/i18n/config';
+import type { StaticPathname } from '@/i18n/routing';
+
+export function Header() {
+  const t = useTranslations('pages');
+  const pathname = usePathname();
+  const params = useParams();
+  const nav: SiteNavEntry<StaticPathname>[] = [
+    { id: 'savings', href: '/sparkonton', label: t('savingsAccounts'), icon: PiggyBank },
+    { id: 'finder', href: '/hitta-sparkonto', label: t('finder'), icon: Search },
+  ];
+  return (
+    <SiteHeader
+      nav={nav}
+      pathname={pathname}
+      Link={Link}
+      brandMark={<BrandMark className="size-9" />}
+      brandName="Sparfyren"
+      languages={locales.map((locale) => ({
+        locale,
+        href: getPathname({ locale, href: { pathname, params } }),
+      }))}
+      menuBreakpoint="62rem"
+    />
+  );
+}
+
+// src/app/[locale]/layout.tsx
+<LocaleProvider locale={locale}>
+  <HydrationMarker>
+    <Header />
+    <main className="flex-1">{children}</main>
+    <SiteFooter
+      locale={locale}
+      Link={Link}
+      brandMark={<BrandMark className="size-12" />}
+      brandName="Sparfyren"
+      tagline={t('tagline')}
+      columns={[
+        { title: t('legal'), links: [{ href: '/integritetspolicy', label: t('privacy') }] },
+      ]}
+    />
+  </HydrationMarker>
+</LocaleProvider>;
+```
+
+| Export                                                                                             | What it does                                                                                                                                       |
+| -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SiteHeader({ nav, pathname, Link, brandMark, brandName, languages, menuBreakpoint })`             | the brand link to `/`, the menu, the language toggle, and below `menuBreakpoint` the menu button that opens a drawer from the right                |
+| `SiteFooter({ locale, Link, brandMark, brandName, tagline, columns, children? })`                  | the brand link, the tagline, `children` below it, 1 to 4 link `columns` of `{ title, links }`, and the line "Copyright 2026 Sparfyren"             |
+| `PageBreadcrumb({ locale, crumbs, Link, pageUrl })`                                                | the breadcrumb from the home page over each `{ name, href }` of `crumbs`, and the same trail as `BreadcrumbList` JSON-LD                           |
+| `PageShell({ breadcrumb?, children })`                                                             | the width and padding of a page below the header, with the breadcrumb on top                                                                       |
+| `HydrationMarker`                                                                                  | a `display: contents` wrapper that sets `data-hydrated="true"` once React has hydrated. The Playwright `test` of `testing/playwright` waits for it |
+| `SiteNotFound({ Link, links? })`                                                                   | the 404 page: a link home, a back button, and `links` of `{ href, label }` such as the most visited pages                                          |
+| `SiteError({ error, reset })`                                                                      | the error page of a route segment. It logs the error, and Try again renders the server part and the client part again                              |
+| `SiteNavEntry`, `SiteNavLink`, `SiteNavGroup`                                                      | a menu entry: a link `{ id, href, label, icon, activeUnder? }`, or a group `{ id, label, icon, links }` that opens a list of links                 |
+| `SiteLink`, `SiteLinkProps`, `LinkItem`, `Crumb`, `FooterColumn`, `SiteLanguage`, `MenuBreakpoint` | the prop types                                                                                                                                     |
+
+- `Link` is the Link of the site's navigation, such as the one that next-intl's `createNavigation` returns. Each `href` of a nav entry, a column or a crumb type-checks against it.
+- `pathname` is the path without the locale prefix, as next-intl's `usePathname` returns it. The link whose path covers the page with the most characters is active, and so is its group. `/` covers only the home page. `activeUnder: ['/data-api']` makes `/data-api` and its subpages mark the link too.
+- `menuBreakpoint` is `'45rem'` or `'62rem'`. From there up to the lg breakpoint, 1024 px, the menu takes a row of its own below the brand. From lg on it sits between the brand and the toggle. The language names show from the xl breakpoint, 1280 px, and in the drawer.
+- A group of the menu is a disclosure button. Its links stay in the HTML while it is closed, so a crawler sees every page of the menu. Escape, a click outside and a focus outside close it.
+- The drawer shows each group as a headed list, and closes when the window grows past `menuBreakpoint`.
+- The test IDs are `header-nav`, `nav-item-<id>`, `nav-dropdown-<id>` and `mobile-nav-<id>`.
+- `languages` lists the current page in each language, as `{ locale, href }`. Each is a plain link with `hrefLang`, so a switch loads the whole page in the other language.
+- `SiteFooter`, `PageBreadcrumb` and `PageShell` have no `"use client"`, so a server component renders them. That is why `SiteFooter` and `PageBreadcrumb` take `locale`.
+- `PageBreadcrumb` takes `pageUrl` of `createSeo` from `seo` as it is. A site that types its hrefs from next-intl's `getPathname` passes crumbs of that type.
+- `error.tsx` is two lines: `'use client';` and `export { SiteError as default } from '@yama6a/reactkit/sitelayout';`. The error text uses `text-destructive-foreground`, because `text-destructive` is a fill with 1.9:1 contrast on white. Set `--destructive-foreground` to a dark red, such as `#7f1d1d`, when `--destructive` is a light red.
+- `not-found.tsx` is a `'use client'` file that renders `<SiteNotFound Link={Link} links={...} />`.
+- Every text comes from the `locale` table. The language names stay in their own language: English, Deutsch, Svenska.
+- Install `next` and `lucide-react`. `SiteError` reads the router of `next/navigation`.
+
 ## testing
 
 ```ts
@@ -758,7 +846,7 @@ test('sends the contact form', async ({ page }) => {
 });
 ```
 
-- `page.goto` waits for the load event, then for an element with `data-hydrated="true"`, then two frames and 50 ms. The site sets the marker once React has hydrated, so a test never clicks a dead button.
+- `page.goto` waits for the load event, then for an element with `data-hydrated="true"`, then two frames and 50 ms. `HydrationMarker` of `sitelayout` sets the marker once React has hydrated, so a test never clicks a dead button.
 - The `test` aborts every request to a host that holds `analytics.`, so a test run counts no visit in Umami.
 - `jsonLd(page)` parses every JSON-LD block of the page. `jsonLdTypes(page)` returns their `@type`.
 - `fakeTurnstile(page)` answers the Cloudflare script with a fake that solves at once. The tokens are `test-token-1`, `test-token-2` and so on.
