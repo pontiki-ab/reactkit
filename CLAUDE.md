@@ -24,17 +24,17 @@ A module is one folder under `src/`, or one file such as `src/theme.css`, with o
 | `analytics`  | Umami loader and `trackEvent`                                                                                         | yes    |
 | `turnstile`  | Cloudflare Turnstile field, token hook and the failure text of a form                                                 | yes    |
 | `legal`      | Impressum and Datenschutz building blocks                                                                             | yes    |
-| `sitelayout` | Public site header, footer, breadcrumb, language toggle, page shell                                                   | no     |
+| `sitelayout` | Page frame of a data site: header with menu and drawer, footer, breadcrumb, language toggle, 404 and error pages      | yes    |
 | `testing`    | vitest setup and stubs. `router.tsx` and `playwright.ts` are entries of their own, because both need an optional peer | yes    |
 | `mocks`      | msw responders and `startMocks`                                                                                       | yes    |
 | `bin/`       | `reactkit-check-browsers`, `reactkit-check-translations`. Sits at the repo root, not in `src/`                        | yes    |
 
 Other folders:
 
-| Path          | Holds                                                                                                                                                                                                                                                                                                               |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `playground/` | Vite app that renders every `ui` and `components` export and `MarkdownView` on one page. `app-demo.tsx` is a single-page app with `LoginPage` and `AppShell`, which `?page=login` and `?page=shell` open. It imports reactkit from the packed package in its own `node_modules`, the way an app does. Not published |
-| `scripts/`    | build helpers. `copy-assets.mjs` copies the CSS and JSON files of `src/` to `dist/`. `install-playground.mjs` puts the packed package into `playground/node_modules`. `check-playground-css.mjs` fails the build when the playground CSS lacks the reactkit classes                                                 |
+| Path          | Holds                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `playground/` | Vite app that renders every `ui` and `components` export and `MarkdownView` on one page. `app-demo.tsx` is a single-page app with `LoginPage` and `AppShell`, which `?page=login` and `?page=shell` open. `site-demo.tsx` is a data site page in the `sitelayout` frame, which `?page=site` and `?page=site-404` open. It imports reactkit from the packed package in its own `node_modules`, the way an app does. Not published |
+| `scripts/`    | build helpers. `copy-assets.mjs` copies the CSS and JSON files of `src/` to `dist/`. `install-playground.mjs` puts the packed package into `playground/node_modules`. `check-playground-css.mjs` fails the build when the playground CSS lacks the reactkit classes                                                                                                                                                              |
 
 ## Exports
 
@@ -53,8 +53,8 @@ Other folders:
 - `sideEffects` is `["**/*.css"]`. A module with a side effect on import breaks tree shaking in every app. Do not write one.
 - `files` is `dist` and `bin`, without the tests in `bin`. Nothing else ships.
 - A `ui` file that apps must not import gets a `null` entry in `exports`, so the `./ui/*` pattern does not publish it.
-- Code that only a server runs, or that imports an optional peer, gets a second entry of its folder. So a Vite app never loads `sanitize-html`, and a Next.js app never loads `react-router-dom`. `auth` and `shell` import `react-router-dom` in their main entry, because only single-page apps import them.
-- `"use client"` stays in `dist`. Every hook file starts with it, and so does every component file that uses state, effects, context or handlers. `format`, `api`, `markdown`, `seo`, `csp` and `LegalPage` have none, so a server component can call them.
+- Code that only a server runs, or that imports an optional peer, gets a second entry of its folder. So a Vite app never loads `sanitize-html`, and a Next.js app never loads `react-router-dom`. `auth` and `shell` import `react-router-dom` in their main entry, because only single-page apps import them. `sitelayout` imports `next/navigation.js` in its main entry, because only Next.js sites import it.
+- `"use client"` stays in `dist`. Every hook file starts with it, and so does every component file that uses state, effects, context or handlers. `format`, `api`, `markdown`, `seo`, `csp`, `LegalPage`, `SiteFooter`, `PageBreadcrumb` and `PageShell` have none, so a server component can call them.
 
 ## Workflow
 

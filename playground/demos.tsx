@@ -136,6 +136,8 @@ import {
   Trash2Icon,
   TypeIcon,
   type LucideIcon,
+  PanelTopIcon,
+  SearchXIcon,
 } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, XAxis } from 'recharts';
 import { toast } from 'sonner';
@@ -639,6 +641,14 @@ function AppShellDemo() {
   return <AppFrame page="shell" title="AppShell" />;
 }
 
+function SiteLayoutDemo() {
+  return <AppFrame page="site" title="SiteHeader and SiteFooter" />;
+}
+
+function SiteNotFoundDemo() {
+  return <AppFrame page="site-404" title="SiteNotFound" />;
+}
+
 function SidebarDemo() {
   return (
     <p className="text-sm text-muted-foreground">
@@ -680,4 +690,6 @@ export const demos: { name: string; icon: LucideIcon; render: ComponentType; wid
   { name: 'markdown', icon: FileTextIcon, render: MarkdownDemo },
   { name: 'LoginPage', icon: LogInIcon, render: LoginPageDemo, wide: true },
   { name: 'AppShell', icon: LayoutTemplateIcon, render: AppShellDemo, wide: true },
+  { name: 'SiteHeader and SiteFooter', icon: PanelTopIcon, render: SiteLayoutDemo, wide: true },
+  { name: 'SiteNotFound', icon: SearchXIcon, render: SiteNotFoundDemo, wide: true },
 ];
