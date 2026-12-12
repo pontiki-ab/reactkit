@@ -31,13 +31,15 @@ describe('useLocale', () => {
   }
 
   it('returns en without a provider and the locale of the provider inside one', () => {
-    render(<Code />);
-    expect(screen.getByText('en')).toBeTruthy();
     render(
-      <LocaleProvider locale="sv">
+      <>
         <Code />
-      </LocaleProvider>,
+        <LocaleProvider locale="sv">
+          <Code />
+        </LocaleProvider>
+      </>,
     );
+    expect(screen.getByText('en')).toBeTruthy();
     expect(screen.getByText('sv')).toBeTruthy();
   });
 });

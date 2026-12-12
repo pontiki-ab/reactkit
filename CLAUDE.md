@@ -16,8 +16,8 @@ A module is one folder under `src/`, or one file such as `src/theme.css`, with o
 | `format`     | Dates, numbers, relative time, percent and currency                                                                   | yes    |
 | `hooks`      | Shared React hooks. `url-params.ts` is its own entry, because it needs `react-router-dom`                             | yes    |
 | `api`        | RFC 9457 problems, `ApiError`, fetch clients, download helpers. `server.ts` and `mock.ts` are entries of their own    | yes    |
-| `auth`       | Google Identity Services sign-in and token store                                                                      | no     |
-| `shell`      | App shell, sidebar, top bar, user and theme menus, error pages                                                        | no     |
+| `auth`       | Google sign-in: login page, token gate, sign-out, return path, session context                                        | yes    |
+| `shell`      | App shell, sidebar nav, top bar, user and theme menus, theme store, error pages                                       | yes    |
 | `markdown`   | `MarkdownView` and server-side `renderMarkdown` in `server.ts`, its own entry                                         | yes    |
 | `seo`        | Metadata helper, robots, sitemap, JSON-LD, RSS                                                                        | no     |
 | `csp`        | Security headers and CSP builder for `next.config.ts`                                                                 | no     |
@@ -31,10 +31,10 @@ A module is one folder under `src/`, or one file such as `src/theme.css`, with o
 
 Other folders:
 
-| Path          | Holds                                                                                                                                                                                                                                                               |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `playground/` | Vite app that renders every `ui` and `components` export and `MarkdownView` on one page. It imports reactkit from the packed package in its own `node_modules`, the way an app does. Not published                                                                  |
-| `scripts/`    | build helpers. `copy-assets.mjs` copies the CSS and JSON files of `src/` to `dist/`. `install-playground.mjs` puts the packed package into `playground/node_modules`. `check-playground-css.mjs` fails the build when the playground CSS lacks the reactkit classes |
+| Path          | Holds                                                                                                                                                                                                                                                                                                               |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `playground/` | Vite app that renders every `ui` and `components` export and `MarkdownView` on one page. `app-demo.tsx` is a single-page app with `LoginPage` and `AppShell`, which `?page=login` and `?page=shell` open. It imports reactkit from the packed package in its own `node_modules`, the way an app does. Not published |
+| `scripts/`    | build helpers. `copy-assets.mjs` copies the CSS and JSON files of `src/` to `dist/`. `install-playground.mjs` puts the packed package into `playground/node_modules`. `check-playground-css.mjs` fails the build when the playground CSS lacks the reactkit classes                                                 |
 
 ## Exports
 
@@ -53,7 +53,7 @@ Other folders:
 - `sideEffects` is `["**/*.css"]`. A module with a side effect on import breaks tree shaking in every app. Do not write one.
 - `files` is `dist` and `bin`. Nothing else ships.
 - A `ui` file that apps must not import gets a `null` entry in `exports`, so the `./ui/*` pattern does not publish it.
-- Code that only a server runs, or that imports an optional peer, gets a second entry of its folder. So a Vite app never loads `sanitize-html`, and a Next.js app never loads `react-router-dom`.
+- Code that only a server runs, or that imports an optional peer, gets a second entry of its folder. So a Vite app never loads `sanitize-html`, and a Next.js app never loads `react-router-dom`. `auth` and `shell` import `react-router-dom` in their main entry, because only single-page apps import them.
 - `"use client"` stays in `dist`. Every hook file starts with it, and so does every component file that uses state, effects, context or handlers. `format`, `api` and `markdown` have none, so a server component can call them.
 
 ## Workflow

@@ -30,6 +30,8 @@
     "./api": "./dist/api/index.js",
     "./api/server": "./dist/api/server.js",
     "./api/mock": "./dist/api/mock.js",
+    "./auth": "./dist/auth/index.js",
+    "./shell": "./dist/shell/index.js",
     "./markdown": "./dist/markdown/index.js",
     "./markdown/server": "./dist/markdown/server.js",
     "./testing": "./dist/testing/index.js",

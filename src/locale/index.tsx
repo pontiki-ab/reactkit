@@ -11,11 +11,10 @@ export function LocaleProvider({ locale, children }: { locale: Locale; children:
   return <LocaleContext.Provider value={locale}>{children}</LocaleContext.Provider>;
 }
 
-// useLocale returns the locale of the provider, for a call to format or explain.
 export function useLocale(): Locale {
   return useContext(LocaleContext);
 }
 
 export function useKitText(): KitText {
-  return texts[useLocale()];
+  return texts[useContext(LocaleContext)];
 }

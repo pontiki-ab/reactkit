@@ -8,7 +8,6 @@ export interface KitText {
   sidebarToggle: string;
   justNow: string;
   cancel: string;
-  loading: string;
   loadFailed: string;
   showMore: string;
   apiUnreachable: string;
@@ -23,6 +22,28 @@ export interface KitText {
   apiServerError: string;
   apiFailed: string;
   apiUnreadable: string;
+  loading: string;
+  skipToContent: string;
+  mainMenu: string;
+  account: string;
+  signIn: string;
+  signInWithGoogle: string;
+  signingIn: string;
+  signInFailed: string;
+  googleUnavailable: string;
+  signOut: string;
+  theme: string;
+  themeLight: string;
+  themeDark: string;
+  themeSystem: string;
+  notFoundTitle: string;
+  notFoundBody: string;
+  notFoundHome: string;
+  errorTitle: string;
+  errorBody: string;
+  errorDetails: string;
+  tryAgain: string;
+  reloadPage: string;
 }
 
 export const texts: Record<Locale, KitText> = {
@@ -34,7 +55,6 @@ export const texts: Record<Locale, KitText> = {
     sidebarToggle: 'Show or hide the sidebar',
     justNow: 'just now',
     cancel: 'Cancel',
-    loading: 'Loading',
     loadFailed: 'Cannot load this page. Reload the page.',
     showMore: 'Show more',
     apiUnreachable: 'The API is not reachable. Check your connection.',
@@ -50,6 +70,28 @@ export const texts: Record<Locale, KitText> = {
     apiServerError: 'Server error. Try again.',
     apiFailed: 'The request failed.',
     apiUnreadable: 'The API sent an answer that the app cannot read.',
+    loading: 'Loading',
+    skipToContent: 'Skip to content',
+    mainMenu: 'Main menu',
+    account: 'Account',
+    signIn: 'Sign in',
+    signInWithGoogle: 'Sign in with your Google account.',
+    signingIn: 'Signing you in.',
+    signInFailed: 'The sign-in failed. Try again.',
+    googleUnavailable: 'The Google sign-in does not load. Reload the page.',
+    signOut: 'Sign out',
+    theme: 'Theme',
+    themeLight: 'Light',
+    themeDark: 'Dark',
+    themeSystem: 'System',
+    notFoundTitle: 'Page not found',
+    notFoundBody: 'The link may be old, or the entry was deleted.',
+    notFoundHome: 'Go to the start page',
+    errorTitle: 'Something went wrong',
+    errorBody: 'The page hit an error. Try again, or reload the page.',
+    errorDetails: 'Error details',
+    tryAgain: 'Try again',
+    reloadPage: 'Reload the page',
   },
   de: {
     close: 'Schließen',
@@ -59,7 +101,6 @@ export const texts: Record<Locale, KitText> = {
     sidebarToggle: 'Seitenleiste ein- oder ausblenden',
     justNow: 'gerade eben',
     cancel: 'Abbrechen',
-    loading: 'Wird geladen',
     loadFailed: 'Laden fehlgeschlagen. Lade die Seite neu.',
     showMore: 'Mehr anzeigen',
     apiUnreachable: 'Die API ist nicht erreichbar. Prüfe deine Verbindung.',
@@ -76,6 +117,29 @@ export const texts: Record<Locale, KitText> = {
     apiServerError: 'Serverfehler. Versuch es noch einmal.',
     apiFailed: 'Die Anfrage ist fehlgeschlagen.',
     apiUnreadable: 'Die API hat eine Antwort geschickt, die die App nicht lesen kann.',
+    loading: 'Wird geladen',
+    skipToContent: 'Zum Inhalt springen',
+    mainMenu: 'Hauptmenü',
+    account: 'Konto',
+    signIn: 'Anmelden',
+    signInWithGoogle: 'Melde dich mit deinem Google-Konto an.',
+    signingIn: 'Du wirst angemeldet.',
+    signInFailed: 'Die Anmeldung ist fehlgeschlagen. Versuch es noch einmal.',
+    googleUnavailable: 'Die Google-Anmeldung lässt sich nicht laden. Lade die Seite neu.',
+    signOut: 'Ausloggen',
+    theme: 'Farbschema',
+    themeLight: 'Hell',
+    themeDark: 'Dunkel',
+    themeSystem: 'System',
+    notFoundTitle: 'Seite nicht gefunden',
+    notFoundBody: 'Der Link ist vielleicht veraltet, oder der Eintrag wurde gelöscht.',
+    notFoundHome: 'Zur Startseite',
+    errorTitle: 'Etwas ist schiefgelaufen',
+    errorBody:
+      'Auf der Seite ist ein Fehler aufgetreten. Versuch es noch einmal, oder lade die Seite neu.',
+    errorDetails: 'Fehlerdetails',
+    tryAgain: 'Noch einmal versuchen',
+    reloadPage: 'Seite neu laden',
   },
   sv: {
     close: 'Stäng',
@@ -85,7 +149,6 @@ export const texts: Record<Locale, KitText> = {
     sidebarToggle: 'Visa eller dölj sidomenyn',
     justNow: 'nyss',
     cancel: 'Avbryt',
-    loading: 'Laddar',
     loadFailed: 'Sidan gick inte att läsa in. Ladda om sidan.',
     showMore: 'Visa fler',
     apiUnreachable: 'API:et går inte att nå. Kontrollera din anslutning.',
@@ -101,5 +164,27 @@ export const texts: Record<Locale, KitText> = {
     apiServerError: 'Serverfel. Försök igen.',
     apiFailed: 'Förfrågan misslyckades.',
     apiUnreadable: 'API:et skickade ett svar som appen inte kan läsa.',
+    loading: 'Laddar',
+    skipToContent: 'Hoppa till innehållet',
+    mainMenu: 'Huvudmeny',
+    account: 'Konto',
+    signIn: 'Logga in',
+    signInWithGoogle: 'Logga in med ditt Google-konto.',
+    signingIn: 'Du loggas in.',
+    signInFailed: 'Inloggningen misslyckades. Försök igen.',
+    googleUnavailable: 'Googles inloggning går inte att ladda. Ladda om sidan.',
+    signOut: 'Logga ut',
+    theme: 'Tema',
+    themeLight: 'Ljust',
+    themeDark: 'Mörkt',
+    themeSystem: 'System',
+    notFoundTitle: 'Sidan finns inte',
+    notFoundBody: 'Länken kan vara gammal, eller så har posten tagits bort.',
+    notFoundHome: 'Till startsidan',
+    errorTitle: 'Något gick fel',
+    errorBody: 'Sidan stötte på ett fel. Försök igen, eller ladda om sidan.',
+    errorDetails: 'Felinformation',
+    tryAgain: 'Försök igen',
+    reloadPage: 'Ladda om sidan',
   },
 };

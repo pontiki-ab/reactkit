@@ -391,13 +391,18 @@ function ClassNamesDemo() {
   );
 }
 
-export const componentDemos: { name: string; icon: LucideIcon; render: ComponentType }[] = [
+export const componentDemos: {
+  name: string;
+  icon: LucideIcon;
+  render: ComponentType;
+  wide?: boolean;
+}[] = [
   { name: 'page-header', icon: LayoutTemplateIcon, render: PageHeaderDemo },
   { name: 'empty-state', icon: InboxIcon, render: EmptyStateDemo },
   { name: 'notice', icon: MessageSquareWarningIcon, render: NoticeDemo },
   { name: 'page-skeleton and load-failed', icon: SquareDashedIcon, render: LoadingDemo },
   { name: 'confirm-dialog', icon: AlertTriangleIcon, render: ConfirmDialogDemo },
-  { name: 'data-table', icon: TableIcon, render: DataTableDemo },
+  { name: 'data-table', icon: TableIcon, render: DataTableDemo, wide: true },
   { name: 'filter-buttons', icon: FilterIcon, render: FilterButtonsDemo },
   { name: 'field and form-actions', icon: PencilLineIcon, render: FormDemo },
   { name: 'relative-time', icon: ClockIcon, render: RelativeTimeDemo },

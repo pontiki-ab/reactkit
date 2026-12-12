@@ -332,3 +332,19 @@ describe('authHeaders', () => {
     expect(createClient({ baseUrl: API, auth: 'cookie' }).authHeaders()).toEqual({});
   });
 });
+
+describe('the token store', () => {
+  it('tells a subscriber about each change until it unsubscribes', async () => {
+    const listener = vi.fn();
+    const unsubscribe = client.subscribe(listener);
+
+    client.setToken('next-token');
+    mockFetch(problemResponse(401, ''));
+    await client.request('/things', { quiet: true }).catch(() => undefined);
+    unsubscribe();
+    client.setToken('last-token');
+
+    expect(listener).toHaveBeenCalledTimes(2);
+    expect(localStorage.getItem(TOKEN_KEY)).toBe('last-token');
+  });
+});

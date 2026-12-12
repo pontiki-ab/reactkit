@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { PageTitleProvider } from '@yama6a/reactkit/components/page-header';
 import { LocaleProvider, type Locale } from '@yama6a/reactkit/locale';
 import { Button } from '@yama6a/reactkit/ui/button';
+import { cn } from '@yama6a/reactkit/ui/cn';
 import {
   Sidebar,
   SidebarContent,
@@ -100,11 +101,14 @@ export function App() {
                   </div>
                 </header>
                 <main className="grid grid-cols-1 gap-4 p-4 lg:grid-cols-2">
-                  {allDemos.map(({ name, icon: Icon, render: Demo }) => (
+                  {allDemos.map(({ name, icon: Icon, render: Demo, wide }) => (
                     <section
                       key={name}
                       id={slug(name)}
-                      className="min-w-0 scroll-mt-16 rounded-xl border bg-card p-4"
+                      className={cn(
+                        'min-w-0 scroll-mt-16 rounded-xl border bg-card p-4',
+                        wide && 'lg:col-span-2',
+                      )}
                     >
                       <h2 className="mb-3 flex items-center gap-2 font-heading text-sm font-semibold">
                         <Icon className="size-4 text-muted-foreground" />
