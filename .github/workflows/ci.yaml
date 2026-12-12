@@ -1,0 +1,26 @@
+name: ci
+
+# Branch protection on main requires these jobs. yama6a/gha scripts/repo-settings.sh sets it.
+on:
+  pull_request:
+    branches: [main]
+    # labeled/unlabeled so the release label job runs again on a label change, not only on a push.
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+concurrency:
+  # Only push runs of a PR share a group, so a label event never cancels another run.
+  group: ci-${{ github.ref }}-${{ github.event.action == 'synchronize' && 'sync' || github.run_id }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  release-label:
+    name: release label
+    runs-on: ubuntu-26.04-arm
+    steps:
+      - uses: yama6a/gha/.github/actions/release-label@v2
+
+  node:
+    uses: yama6a/gha/.github/workflows/node-ci.yaml@v2

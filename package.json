@@ -1,0 +1,72 @@
+{
+  "name": "@yama6a/reactkit",
+  "version": "0.0.0",
+  "description": "Shared React code for the yama6a frontends",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yama6a/reactkit.git"
+  },
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist",
+    "bin"
+  ],
+  "exports": {
+    "./config/eslint": "./dist/config/eslint.js",
+    "./config/prettier": "./dist/config/prettier.json",
+    "./config/tsconfig/vite.json": "./dist/config/tsconfig/vite.json",
+    "./config/tsconfig/next.json": "./dist/config/tsconfig/next.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "generate": "exit 0",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && node scripts/copy-assets.mjs && publint --strict && attw --pack --profile esm-only && tsc -p playground && vite build playground",
+    "dev": "vite playground"
+  },
+  "peerDependencies": {
+    "eslint": "^10.0.0",
+    "eslint-config-next": "^16.0.0"
+  },
+  "peerDependenciesMeta": {
+    "eslint": {
+      "optional": true
+    },
+    "eslint-config-next": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "typescript-eslint": "^8.75.0"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.2",
+    "publint": "^0.3.25",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}
