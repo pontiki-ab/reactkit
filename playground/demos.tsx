@@ -121,6 +121,7 @@ import {
   ListIcon,
   LoaderIcon,
   LogInIcon,
+  MailIcon,
   MenuIcon,
   MessageSquareIcon,
   MinusIcon,
@@ -653,6 +654,10 @@ function AppShellDemo() {
   return <AppFrame page="shell" title="AppShell" />;
 }
 
+function MailDemo() {
+  return <AppFrame page="mail" title="EmailsPage and EmailPage" />;
+}
+
 function SiteLayoutDemo() {
   return <AppFrame page="site" title="SiteHeader and SiteFooter" />;
 }
@@ -703,6 +708,7 @@ export const demos: { name: string; icon: LucideIcon; render: ComponentType; wid
   { name: 'article-body', icon: FileTextIcon, render: ArticleBodyDemo },
   { name: 'LoginPage', icon: LogInIcon, render: LoginPageDemo, wide: true },
   { name: 'AppShell', icon: LayoutTemplateIcon, render: AppShellDemo, wide: true },
+  { name: 'mail', icon: MailIcon, render: MailDemo, wide: true },
   { name: 'SiteHeader and SiteFooter', icon: PanelTopIcon, render: SiteLayoutDemo, wide: true },
   { name: 'SiteNotFound', icon: SearchXIcon, render: SiteNotFoundDemo, wide: true },
 ];

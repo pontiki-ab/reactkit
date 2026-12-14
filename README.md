@@ -1,6 +1,6 @@
 # reactkit
 
-React code that the yama6a frontends share. Today it holds the ESLint, Prettier and TypeScript configs, the Tailwind theme, the text tables, the shadcn primitives, the house components, the formatting functions, the shared hooks, the API clients, the Google sign-in, the app shell of a single-page app, the Markdown renderers, the parts and the page frame of a public Next.js site, and the test and mock helpers.
+React code that the yama6a frontends share. Today it holds the ESLint, Prettier and TypeScript configs, the Tailwind theme, the text tables, the shadcn primitives, the house components, the formatting functions, the shared hooks, the API clients, the Google sign-in, the app shell and the email inbox of a single-page app, the Markdown renderers, the parts and the page frame of a public Next.js site, and the test and mock helpers.
 
 ## Install
 
@@ -31,6 +31,7 @@ npm install @yama6a/reactkit
 | `@yama6a/reactkit/api/mock`                  | `isMockMode` and `findFixture` for the mock mode of a data site                                                              |
 | `@yama6a/reactkit/auth`                      | `LoginPage`, `RequireToken`, `useSignOut` and `createSession` of the Google sign-in                                          |
 | `@yama6a/reactkit/shell`                     | `AppShell`, `SidebarNav`, `TopBar`, `UserMenu`, `SignOutRow`, `ThemeMenu`, `NotFoundPage`, `ErrorBoundary`                   |
+| `@yama6a/reactkit/mail`                      | `EmailsPage`, `EmailPage`, `MailEditor` and `useUnreadMailCount`, the email inbox of an admin app with its reply form        |
 | `@yama6a/reactkit/markdown`                  | `MarkdownView` for Markdown that a person or a model wrote, and `articleBodyClass` for an article body                       |
 | `@yama6a/reactkit/markdown/server`           | `renderMarkdown`, which turns an article body into sanitized HTML on the server                                              |
 | `@yama6a/reactkit/seo`                       | `createSeo` for the page metadata and sitemap, `robots`, the JSON-LD builders, `JsonLd` and `rssFeed`                        |
@@ -62,6 +63,7 @@ Then the modules of its kind:
 | Static site, Next.js static export     | `ui`, `seo`, `legal`, `analytics`, `turnstile`                                                                           |
 | UI inside a desktop app, such as Wails | `markdown`, with the app's own components                                                                                |
 
+- An admin app with an email inbox also takes [mail](#mail).
 - A site that serves German readers also takes [legal](#legal) for its Impressum and Datenschutz pages.
 - A site with Playwright tests takes [testing/playwright](#playwright) and the [bin](#bin) `reactkit-check-browsers`.
 - Before an app writes a hook, a component or a helper of its own, it checks the import table above. When a second app needs the same code, the code moves into reactkit, and the first app imports it too.
@@ -552,6 +554,43 @@ export function Layout() {
     document.documentElement.classList.toggle('dark', dark);
   })();
   ```
+
+## mail
+
+The email inbox of an admin app: the list on `/mail`, one email on `/mail/:id` with its files, its replies, the reply form and the history with the same address. The app gives the calls of its API and the names of its kinds of email:
+
+```tsx
+// src/mail/mail.ts
+import type { MailSetup } from '@yama6a/reactkit/mail';
+import { api } from '../api';
+import { KIND_LABELS } from './emailLabels';
+
+export const mail: MailSetup = { api, kindLabels: KIND_LABELS };
+
+// src/app/routes.tsx
+<Route path="/mail" element={<EmailsPage mail={mail} actions={<NewEmailLink />} />} />
+<Route path="/mail/:id" element={<EmailPage mail={mail} />} />
+```
+
+| Export                    | What it does                                                                                                                 |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `EmailsPage`              | the list with the views Received, Unread, Replies, Sent and All, the address filter and Refresh. `actions` go before Refresh |
+| `EmailPage`               | one email. It marks an unread received email as read and offers a reply to a received email                                  |
+| `useUnreadMailCount(api)` | the number of unread emails for the sidebar badge. It counts once a minute and after each read or Refresh                    |
+| `MailEditor`              | the Tiptap editor with bold, italic, link and the two lists. `onChange` gets `''` while the text is empty                    |
+| `replyExtensions`         | the Tiptap extensions of a reply, for a `MailEditor` of the app such as a form for a new email                               |
+| `EmailFrame`              | HTML of an email in a sandboxed frame without scripts, `tall` or `short`                                                     |
+| `htmlText`                | the text of an HTML string, such as the value of an editor                                                                   |
+| `MailApi`, `MailSetup`    | what the pages need from the app                                                                                             |
+
+- `MailApi` holds `listEmails`, `countUnreadEmails`, `getEmail`, `markEmailRead`, `downloadEmailAttachment` and `createReply`. Each takes and returns the fields of the mail endpoints. An app passes the functions of its API client, renamed where a name differs.
+- `kindLabels` names each kind of email of the app, such as `contact_form`. A kind without a label shows as itself.
+- `testEmails: true` adds the switch Show tests, which asks for `includeTest`. Only an API with test emails sets it. A test email shows a Test badge either way.
+- Define the `MailSetup` once at module level. `EmailPage` marks an unread email as read again when its `api` changes.
+- The pages link to `/mail` and `/mail/:id`, so the app mounts them there.
+- A reply holds the text and a quote of the email. A retry after a failure sends the same `id`, so the API sends the reply once. The page shows the message of the error, so the client's `explain` names a failed send.
+- The texts come in English, German and Swedish from the `LocaleProvider`. They sit in `mail/texts.ts`, so an app without the inbox does not load them.
+- `mail` needs the peers `@tiptap/react`, `@tiptap/starter-kit`, `@tiptap/pm`, `zod`, `react-router-dom`, `radix-ui`, `lucide-react` and `sonner`.
 
 ## markdown
 

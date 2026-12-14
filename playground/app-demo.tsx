@@ -1,6 +1,7 @@
 import { createTokenStore } from '@yama6a/reactkit/api';
 import { LoginPage, RequireToken, useSignOut } from '@yama6a/reactkit/auth';
 import { LocaleProvider, type Locale } from '@yama6a/reactkit/locale';
+import { EmailPage, EmailsPage, useUnreadMailCount } from '@yama6a/reactkit/mail';
 import {
   AppShell,
   ErrorBoundary,
@@ -27,6 +28,7 @@ import {
   BoxesIcon,
   ExternalLinkIcon,
   LayoutDashboardIcon,
+  MailIcon,
   PackageIcon,
   ShoppingCartIcon,
   Undo2Icon,
@@ -34,6 +36,7 @@ import {
   UsersIcon,
 } from 'lucide-react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { demoMail } from './mail-demo';
 
 // The app demo runs a whole single-page app in memory: the login page, the token gate and the shell.
 // The playground shows it in a frame, because the shell takes the whole window.
@@ -60,6 +63,14 @@ const NAV: NavGroup[] = [
   { label: 'People', items: [{ path: '/customers', label: 'Customers', icon: UsersIcon }] },
 ];
 
+function navWithMail(unread: number): NavGroup[] {
+  const badge =
+    unread > 0 ? (
+      <SidebarMenuBadge aria-label={`${unread} unread emails`}>{unread}</SidebarMenuBadge>
+    ) : undefined;
+  return [...NAV, { items: [{ path: '/mail', label: 'Mail', icon: MailIcon, badge }] }];
+}
+
 const ORDERS = [
   { id: 'A-1042', customer: 'Anna Schmidt', total: '1 250 kr', status: 'Paid' },
   { id: 'A-1041', customer: 'Erik Lund', total: '480 kr', status: 'Shipped' },
@@ -68,6 +79,7 @@ const ORDERS = [
 
 function AppSidebar() {
   const signOut = useSignOut(tokens, async () => undefined);
+  const unread = useUnreadMailCount(demoMail.api);
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
@@ -76,7 +88,7 @@ function AppSidebar() {
           <span className="group-data-[collapsible=icon]:hidden">{APP_NAME}</span>
         </span>
       </SidebarHeader>
-      <SidebarNav groups={NAV} />
+      <SidebarNav groups={navWithMail(unread)} />
       <SidebarFooter>
         <UserMenu name="Anna Schmidt" email="anna@example.test" detail="Admin" onSignOut={signOut}>
           <DropdownMenuItem>
@@ -170,6 +182,8 @@ function DemoApp({ start }: { start: string }) {
           >
             <Route path="/" element={<OrdersPage />} />
             <Route path="/orders" element={<OrdersPage />} />
+            <Route path="/mail" element={<EmailsPage mail={demoMail} />} />
+            <Route path="/mail/:id" element={<EmailPage mail={demoMail} />} />
             <Route path="*" element={<NotFoundPage appName={APP_NAME} />} />
           </Route>
         </Route>
@@ -179,18 +193,20 @@ function DemoApp({ start }: { start: string }) {
 }
 
 // startAppDemo sets the theme and the token before the first render. ?page=login starts signed out,
-// ?page=shell signed in.
+// ?page=shell signed in, and ?page=mail signed in on the inbox.
 export function startAppDemo(page: string, dark: boolean) {
   setTheme(THEME_KEY, dark ? 'dark' : 'light');
   if (page === 'login') tokens.clearToken();
   else tokens.setToken('playground-token');
 }
 
+const START: Record<string, string> = { login: '/login', mail: '/mail' };
+
 export function AppDemoPage({ page, locale }: { page: string; locale: Locale }) {
   return (
     <LocaleProvider locale={locale}>
       <ErrorBoundary>
-        <DemoApp start={page === 'login' ? '/login' : '/orders'} />
+        <DemoApp start={START[page] ?? '/orders'} />
       </ErrorBoundary>
     </LocaleProvider>
   );
