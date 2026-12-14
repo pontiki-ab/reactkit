@@ -272,6 +272,7 @@ import { DataTable } from '@yama6a/reactkit/components/data-table';
 | `filter-buttons`                                                            | `FilterButtons`, a segmented filter with an optional icon and count per option                         |
 | `field`, `form-actions`, `form-rules`                                       | a labelled input, the submit row that sticks to the bottom on a phone, and the zod rule `requiredText` |
 | `confirm-dialog`                                                            | `ConfirmDialog`, the one confirm of an app                                                             |
+| `responsive-dialog`                                                         | `ResponsiveDialog`, a drawer on a phone and a dialog on a desktop                                      |
 | `action-icon`, `icon-button`                                                | `ACTION_ICONS`, `ActionIcon`, `ActionIconsProvider` and `IconButton`                                   |
 | `status`                                                                    | `TONES`, `status()`, `StatusBadge` and `StatusIcon`                                                    |
 | `relative-time`, `back-link`, `external-link`, `section-title`, `show-more` | small page parts                                                                                       |
@@ -291,6 +292,7 @@ import { DataTable } from '@yama6a/reactkit/components/data-table';
 - `DeleteButton` takes `what` in the language of the page, such as `rate window`. Its labels read "Delete rate window" and "Delete this rate window?", and the toast "Rate window deleted.". The words around `what` come from the `locale` table.
 - `RouteId` wraps a page with a form: `<RouteId>{(id) => <UserPage id={id} />}</RouteId>`. Opening another ID then starts the page with no data, so a form never saves into the old record.
 - `NativeSelect` takes `options` of `{ value, label }`, or the `option` elements as children.
+- `ResponsiveDialog` opens a bottom drawer below 768 px and a dialog above. It has no trigger: the caller sets `open`, and `onClose` runs on Escape, the close button, an outside click or a swipe down. `size` sets the dialog width, `sm` 24rem, `md` 32rem by default, `lg` 48rem. `tall` makes the drawer 95 % of the screen height. `data-testid` goes on the drawer or dialog content.
 
 ### DataTable on a phone
 
