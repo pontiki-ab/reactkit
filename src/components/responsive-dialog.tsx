@@ -59,7 +59,7 @@ export function ResponsiveDialog({
           data-testid={testId}
           className={cn(tall && 'h-[95svh] data-[vaul-drawer-direction=bottom]:max-h-[95svh]')}
         >
-          <DrawerHeader className="text-left">
+          <DrawerHeader>
             <DrawerTitle>{title}</DrawerTitle>
             {description && <DrawerDescription>{description}</DrawerDescription>}
           </DrawerHeader>
