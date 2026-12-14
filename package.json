@@ -43,6 +43,7 @@
     "./turnstile": "./dist/turnstile/index.js",
     "./legal": "./dist/legal/index.js",
     "./sitelayout": "./dist/sitelayout/index.js",
+    "./mail": "./dist/mail/index.js",
     "./testing": "./dist/testing/index.js",
     "./testing/router": "./dist/testing/router.js",
     "./testing/playwright": "./dist/testing/playwright.js",
@@ -69,6 +70,9 @@
   "peerDependencies": {
     "@playwright/test": "^1.57.0",
     "@testing-library/react": "^16.0.0",
+    "@tiptap/pm": "^3.35.0",
+    "@tiptap/react": "^3.35.0",
+    "@tiptap/starter-kit": "^3.35.0",
     "eslint": "^10.0.0",
     "eslint-config-next": "^16.0.0",
     "lucide-react": "^1.0.0",
@@ -88,6 +92,15 @@
       "optional": true
     },
     "@testing-library/react": {
+      "optional": true
+    },
+    "@tiptap/pm": {
+      "optional": true
+    },
+    "@tiptap/react": {
+      "optional": true
+    },
+    "@tiptap/starter-kit": {
       "optional": true
     },
     "eslint": {
@@ -148,6 +161,9 @@
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
+    "@tiptap/pm": "^3.35.2",
+    "@tiptap/react": "^3.35.2",
+    "@tiptap/starter-kit": "^3.35.2",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
