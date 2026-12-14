@@ -80,4 +80,20 @@ describe('DataTable', () => {
     const separated = [...container.querySelector('table')!.querySelectorAll(selector)];
     expect(separated.map((cell) => cell.textContent)).toEqual(['anna@example.de', 'Admin']);
   });
+
+  it('hides the separator of a cell that starts a wrapped line', () => {
+    const { container } = render(
+      <DataTable columns={['Name', 'Email', 'Seats']}>
+        <tr>
+          <td>Anna Schmidt</td>
+          <td>anna@example.de</td>
+          <td data-label="Seats">12</td>
+        </tr>
+      </DataTable>,
+    );
+
+    const list = container.querySelector('table')?.className ?? '';
+    expect(list).toContain('max-md:[&_tr]:[clip-path:polygon(0.75rem_0,');
+    expect(list).toMatch(/max-md:\[&_td[^\s]*~td[^\s]*\]:-ml-px/);
+  });
 });
