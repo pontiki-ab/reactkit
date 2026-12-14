@@ -24,6 +24,7 @@ import { Notice } from '@yama6a/reactkit/components/notice';
 import { PageHeader } from '@yama6a/reactkit/components/page-header';
 import { PageSkeleton } from '@yama6a/reactkit/components/page-skeleton';
 import { RelativeTime } from '@yama6a/reactkit/components/relative-time';
+import { ResponsiveDialog } from '@yama6a/reactkit/components/responsive-dialog';
 import { RouteId } from '@yama6a/reactkit/components/route-id';
 import { SearchInput } from '@yama6a/reactkit/components/search-input';
 import { SectionTitle } from '@yama6a/reactkit/components/section-title';
@@ -39,6 +40,7 @@ import {
   ClockIcon,
   FingerprintIcon,
   ListIcon,
+  PanelBottomIcon,
   CodeIcon,
   FilterIcon,
   Hand,
@@ -235,6 +237,45 @@ function ConfirmDialogDemo() {
       >
         <p>Unpublish the article first.</p>
       </ConfirmDialog>
+    </div>
+  );
+}
+
+function ResponsiveDialogDemo() {
+  const [inviting, setInviting] = useState(false);
+  const [viewing, setViewing] = useState(false);
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Button variant="outline" onClick={() => setInviting(true)}>
+        Invite a member
+      </Button>
+      <ResponsiveDialog
+        open={inviting}
+        onClose={() => setInviting(false)}
+        title="Invite a member"
+        description="They get an email with a sign-in link."
+        footer={<Button onClick={() => setInviting(false)}>Send invite</Button>}
+      >
+        <Field label="Email">
+          <Input type="email" placeholder="anna@example.com" />
+        </Field>
+      </ResponsiveDialog>
+      <Button variant="outline" onClick={() => setViewing(true)}>
+        Show the rate history
+      </Button>
+      <ResponsiveDialog
+        open={viewing}
+        onClose={() => setViewing(false)}
+        title="SEB, 3 months"
+        size="lg"
+        tall
+      >
+        <ul className="flex flex-col gap-2">
+          {['2026-12-01: 2.94 %', '2026-11-01: 3.04 %', '2026-10-01: 3.14 %'].map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      </ResponsiveDialog>
     </div>
   );
 }
@@ -555,6 +596,7 @@ export const componentDemos: {
   { name: 'notice', icon: MessageSquareWarningIcon, render: NoticeDemo },
   { name: 'page-skeleton and load-failed', icon: SquareDashedIcon, render: LoadingDemo },
   { name: 'confirm-dialog', icon: AlertTriangleIcon, render: ConfirmDialogDemo },
+  { name: 'responsive-dialog', icon: PanelBottomIcon, render: ResponsiveDialogDemo },
   { name: 'data-table', icon: TableIcon, render: DataTableDemo, wide: true },
   { name: 'filter-buttons', icon: FilterIcon, render: FilterButtonsDemo },
   { name: 'field and form-actions', icon: PencilLineIcon, render: FormDemo },
