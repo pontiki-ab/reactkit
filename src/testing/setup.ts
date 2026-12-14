@@ -91,7 +91,9 @@ function stubBrowserApis() {
   Element.prototype.releasePointerCapture ??= () => {};
   Element.prototype.scrollIntoView ??= () => {};
 
+  // Always replace them. Vitest adds its own pair that reads jsdom internals, and jsdom 31.3 moved those, so
+  // URL.createObjectURL(new Blob()) throws.
   let objectUrls = 0;
-  URL.createObjectURL ??= () => `blob:test/${++objectUrls}`;
-  URL.revokeObjectURL ??= () => undefined;
+  URL.createObjectURL = () => `blob:test/${++objectUrls}`;
+  URL.revokeObjectURL = () => undefined;
 }
