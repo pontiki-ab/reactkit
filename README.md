@@ -878,7 +878,6 @@ export function Header() {
 | `SiteFooter({ locale, Link, brandMark, brandName, tagline, columns, children? })`                  | the brand link, the tagline, `children` below it, 1 to 4 link `columns` of `{ title, links }`, and the line "Copyright 2026 Sparfyren"             |
 | `PageBreadcrumb({ locale, crumbs, Link, pageUrl })`                                                | the breadcrumb from the home page over each `{ name, href }` of `crumbs`, and the same trail as `BreadcrumbList` JSON-LD                           |
 | `PageShell({ breadcrumb?, children })`                                                             | the width and padding of a page below the header, with the breadcrumb on top                                                                       |
-| `LanguageLinksProvider`, `PageLanguages({ links })`                                                | the language links of a page whose slug differs per language. `SiteHeader` shows them in place of `languages`                                      |
 | `HydrationMarker`                                                                                  | a `display: contents` wrapper that sets `data-hydrated="true"` once React has hydrated. The Playwright `test` of `testing/playwright` waits for it |
 | `SiteNotFound({ Link, links? })`                                                                   | the 404 page: a link home, a back button, and `links` of `{ href, label }` such as the most visited pages                                          |
 | `SiteError({ error, reset })`                                                                      | the error page of a route segment. It logs the error, and Try again renders the server part and the client part again                              |
@@ -891,8 +890,7 @@ export function Header() {
 - A group of the menu is a disclosure button. Its links stay in the HTML while it is closed, so a crawler sees every page of the menu. Escape, a click outside and a focus outside close it.
 - The drawer shows each group as a headed list, and closes when the window grows past `menuBreakpoint`.
 - The test IDs are `header-nav`, `nav-item-<id>`, `nav-dropdown-<id>` and `mobile-nav-<id>`.
-- `LanguageLinksProvider` sits around the header and the page in the layout. A news article renders `<PageLanguages links={...} />` with its slug in each language. The links take effect after hydration, so the page also answers the slug of the other language.
-- `languages` lists the current page in each language, as `{ locale, href }`. Each is a plain link with `hrefLang`, so a switch loads the whole page in the other language.
+- `languages` lists the current page in each language, as `{ locale, href }`. Each is a plain link with `hrefLang`, so a switch loads the whole page in the other language. A page whose slug differs per language, such as a news article, passes its own links from a page at the same path in an `@header` parallel route slot. The server renders them, so the HTML holds the links of the other slug.
 - `SiteFooter`, `PageBreadcrumb` and `PageShell` have no `"use client"`, so a server component renders them. That is why `SiteFooter` and `PageBreadcrumb` take `locale`.
 - `PageBreadcrumb` takes `pageUrl` of `createSeo` from `seo` as it is. A site that types its hrefs from next-intl's `getPathname` passes crumbs of that type.
 - `error.tsx` is two lines: `'use client';` and `export { SiteError as default } from '@yama6a/reactkit/sitelayout';`. The error text uses `text-destructive-foreground`, because `text-destructive` is a fill with 1.9:1 contrast on white. Set `--destructive-foreground` to a dark red, such as `#7f1d1d`, when `--destructive` is a light red.
@@ -1063,3 +1061,14 @@ Changes an app sees only at run time:
 - `ExternalLink` wraps its text in a `span`. A test that reads the `href` from `getByText` reads it from `getByRole('link')`.
 - `DataTable` on a phone wraps the first cell in place of cutting it off, and separates the cells of line 2 with a border.
 - `featureBoundaries` writes "no app/ file" in its message when `appImports` is `[]`.
+
+### 3.0.0
+
+Each removed export, and what replaces it:
+
+| 2.x                                                        | 3.0.0                                                                                               |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `LanguageLinksProvider` from `@yama6a/reactkit/sitelayout` | none. Pass the links to the header as props from an `@header` parallel route slot                   |
+| `PageLanguages` from `@yama6a/reactkit/sitelayout`         | none. A page at the same path in the `@header` slot passes its links in `languages` of `SiteHeader` |
+
+`SiteHeader` now shows `languages` as it gets them. It no longer reads links that a page sets after hydration.

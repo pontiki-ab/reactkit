@@ -2,7 +2,6 @@ export { SiteError, type SiteErrorProps } from './error-page.js';
 export { SiteFooter, type FooterColumn, type SiteFooterProps } from './footer.js';
 export { SiteHeader, type MenuBreakpoint, type SiteHeaderProps } from './header.js';
 export { HydrationMarker } from './hydration-marker.js';
-export { LanguageLinksProvider, PageLanguages } from './language-links.js';
 export type { SiteLanguage } from './language-toggle.js';
 export type { LinkItem, SiteLink, SiteLinkProps } from './link.js';
 export type { SiteNavEntry, SiteNavGroup, SiteNavLink } from './nav.js';
