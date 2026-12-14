@@ -44,6 +44,28 @@ npm install @yama6a/reactkit
 | `@yama6a/reactkit/testing/playwright`        | the Playwright `test` of a site, `jsonLd`, `jsonLdTypes` and `fakeTurnstile`                                                 |
 | `@yama6a/reactkit/mocks`                     | the msw responders and `startMocks`, for the mock mode of a single-page app                                                  |
 
+## Start a new app
+
+Every app takes these, in this order. Each step links to the section with the code.
+
+1. [config](#config): `eslint.config.js` or `eslint.config.mjs`, `.prettierrc.json` and `tsconfig.json`.
+2. [theme.css](#themecss): the import in the main CSS file, then the brand tokens.
+3. [locale](#locale): one `LocaleProvider` around the app, unless the app is in English.
+4. [testing](#testing): `setupDom` in the vitest setup file.
+
+Then the modules of its kind:
+
+| Kind                                   | Modules                                                                                                                  |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Admin app or web app, Vite             | `ui`, `components`, `format`, `hooks`, `api`, `api/client`, `auth`, `shell`, `markdown`, `testing/router`, `mocks`       |
+| Data site, Next.js with a Node server  | `ui`, `format`, `api`, `api/server`, `api/mock`, `markdown/server`, `seo`, `csp`, `sitelayout`, `analytics`, `turnstile` |
+| Static site, Next.js static export     | `ui`, `seo`, `legal`, `analytics`, `turnstile`                                                                           |
+| UI inside a desktop app, such as Wails | `markdown`, with the app's own components                                                                                |
+
+- A site that serves German readers also takes [legal](#legal) for its Impressum and Datenschutz pages.
+- A site with Playwright tests takes [testing/playwright](#playwright) and the [bin](#bin) `reactkit-check-browsers`.
+- Before an app writes a hook, a component or a helper of its own, it checks the import table above. When a second app needs the same code, the code moves into reactkit, and the first app imports it too.
+
 ## config
 
 ### ESLint
