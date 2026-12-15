@@ -1,7 +1,7 @@
 'use client';
 
 import { Inbox, Mail, Mails, Reply, SearchX, Send } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ActionIcon } from '../components/action-icon.js';
 import { DataTable } from '../components/data-table.js';
@@ -17,7 +17,7 @@ import { Switch } from '../ui/switch.js';
 import { AddressFilter } from './address-filter.js';
 import { EmailRow } from './email-row.js';
 import { fill, useMailText, type MailText } from './texts.js';
-import type { MailSetup } from './types.js';
+import type { MailApi, MailSetup } from './types.js';
 import { unreadMailChanged } from './unread-mail.js';
 import {
   ADDRESS_PARAM,
@@ -45,6 +45,31 @@ interface EmailsPageProps {
   actions?: ReactNode;
 }
 
+// useFetchEmails runs fetchEmails on mount and on each fetchNow. fetches counts the runs that ended.
+// A failed run counts too, because the API may have stored some emails before it failed.
+function useFetchEmails(fetchEmails: MailApi['fetchEmails']) {
+  const [fetching, setFetching] = useState(fetchEmails !== undefined);
+  const [fetches, setFetches] = useState(0);
+  const run = useCallback(() => {
+    const done = () => {
+      setFetching(false);
+      setFetches((n) => n + 1);
+      unreadMailChanged();
+    };
+    // The client already shows the error of a failed fetch.
+    void Promise.resolve(fetchEmails?.()).then(done, done);
+  }, [fetchEmails]);
+  useEffect(() => {
+    if (fetchEmails) run();
+  }, [fetchEmails, run]);
+
+  const fetchNow = () => {
+    setFetching(true);
+    run();
+  };
+  return { fetching, fetches, fetchNow };
+}
+
 // EmailsPage is the inbox on /mail. The address holds the view, the address filter and the test switch.
 export function EmailsPage({ mail, actions }: EmailsPageProps) {
   const text = useMailText();
@@ -52,6 +77,7 @@ export function EmailsPage({ mail, actions }: EmailsPageProps) {
   const view = readChoice(params, VIEW_PARAM, VIEWS) ?? 'received';
   const address = readAddress(params);
   const includeTest = mail.testEmails === true && params.get(TESTS_PARAM) === '1';
+  const { fetching, fetches, fetchNow } = useFetchEmails(mail.api.fetchEmails);
   const emails = useLoadMore(
     (offset) =>
       mail.api.listEmails(
@@ -62,7 +88,7 @@ export function EmailsPage({ mail, actions }: EmailsPageProps) {
         },
         offset,
       ),
-    [view, address, includeTest],
+    [view, address, includeTest, fetches],
     (e) => e.id,
   );
   const items = emails.data?.items;
@@ -79,13 +105,7 @@ export function EmailsPage({ mail, actions }: EmailsPageProps) {
         actions={
           <>
             {actions}
-            <Button
-              variant="outline"
-              onClick={() => {
-                void emails.reload();
-                unreadMailChanged();
-              }}
-            >
+            <Button variant="outline" loading={fetching} onClick={fetchNow}>
               <ActionIcon action="refresh" />
               {text.refresh}
             </Button>

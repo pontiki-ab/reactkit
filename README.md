@@ -586,6 +586,7 @@ export const mail: MailSetup = { api, kindLabels: KIND_LABELS };
 | `MailApi`, `MailSetup`    | what the pages need from the app                                                                                             |
 
 - `MailApi` holds `listEmails`, `countUnreadEmails`, `getEmail`, `markEmailRead`, `downloadEmailAttachment` and `createReply`. Each takes and returns the fields of the mail endpoints. An app passes the functions of its API client, renamed where a name differs.
+- `fetchEmails` of `MailApi` is optional. With it, `EmailsPage` shows the stored emails at once, makes the API fetch new ones, then loads the list again. Refresh does the same.
 - `kindLabels` names each kind of email of the app, such as `contact_form`. A kind without a label shows as itself.
 - `testEmails: true` adds the switch Show tests, which asks for `includeTest`. Only an API with test emails sets it. A test email shows a Test badge either way.
 - Define the `MailSetup` once at module level. `EmailPage` marks an unread email as read again when its `api` changes.
