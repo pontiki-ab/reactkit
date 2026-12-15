@@ -47,7 +47,7 @@ export function testReply(change: Partial<SentReply> = {}): SentReply {
   };
 }
 
-export type FakeMailApi = { [K in keyof MailApi]: Mock<MailApi[K]> };
+export type FakeMailApi = { [K in keyof MailApi]: Mock<NonNullable<MailApi[K]>> };
 
 // fakeMailApi answers each call with a test value. A test replaces a call with mockResolvedValue and the like.
 export function fakeMailApi(): FakeMailApi {

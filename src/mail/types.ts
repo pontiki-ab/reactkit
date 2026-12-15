@@ -64,6 +64,9 @@ export interface EmailFilter {
 export interface MailApi {
   listEmails: (filter: EmailFilter, offset: number) => Promise<Page<EmailSummary>>;
   countUnreadEmails: () => Promise<number>;
+  // fetchEmails makes the API fetch new emails from its mail provider. An API that only gets its emails pushed
+  // leaves it out.
+  fetchEmails?: () => Promise<unknown>;
   getEmail: (id: string) => Promise<Email>;
   markEmailRead: (id: string) => Promise<unknown>;
   downloadEmailAttachment: (emailId: string, attachmentId: string) => Promise<Blob>;

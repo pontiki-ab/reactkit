@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { Link, useNavigate } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Address, renderAt } from '../testing/router.js';
 import { EmailsPage } from './emails-page.js';
 import { fakeMailApi, listOf, testEmailSummary, testSetup, type FakeMailApi } from './mail.fake.js';
@@ -206,6 +206,49 @@ describe('EmailsPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
 
     await waitFor(() => expect(api.listEmails).toHaveBeenCalledTimes(2));
+  });
+
+  it('shows the stored emails, fetches new ones and loads the list again', async () => {
+    let finishFetch = () => {};
+    const api = inboxApi();
+    api.fetchEmails = vi.fn(() => new Promise<void>((resolve) => (finishFetch = resolve)));
+    renderPage(api);
+    await screen.findByText('Question about a savings account');
+    expect(api.listEmails).toHaveBeenCalledTimes(1);
+
+    api.listEmails.mockResolvedValue(listOf(testEmailSummary({ subject: 'A new email' })));
+    finishFetch();
+
+    await screen.findByText('A new email');
+    expect(api.fetchEmails).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the view that was picked while the fetch ran', async () => {
+    let finishFetch = () => {};
+    const api = inboxApi();
+    api.fetchEmails = vi.fn(() => new Promise<void>((resolve) => (finishFetch = resolve)));
+    renderPage(api);
+    await screen.findByText('Question about a savings account');
+    fireEvent.click(screen.getByRole('button', { name: 'Sent' }));
+    await waitFor(() => expect(api.listEmails).toHaveBeenCalledTimes(2));
+
+    finishFetch();
+
+    await waitFor(() => expect(api.listEmails).toHaveBeenCalledTimes(3));
+    expect(filters(api)[2]).toEqual({ direction: 'sent' });
+  });
+
+  it('fetches with "Refresh" and loads the list again after a failed fetch', async () => {
+    const api = inboxApi();
+    api.fetchEmails = vi.fn(async () => undefined);
+    renderPage(api);
+    await waitFor(() => expect(api.listEmails).toHaveBeenCalledTimes(2));
+
+    api.fetchEmails.mockRejectedValueOnce(new Error('down'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Refresh' }));
+
+    await waitFor(() => expect(api.listEmails).toHaveBeenCalledTimes(3));
+    expect(api.fetchEmails).toHaveBeenCalledTimes(2);
   });
 
   it('shows the actions of the app in the header', async () => {
