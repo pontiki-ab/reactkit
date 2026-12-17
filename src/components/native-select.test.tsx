@@ -35,4 +35,17 @@ describe('NativeSelect', () => {
       'admin',
     );
   });
+
+  it('looks disabled when it is disabled', () => {
+    render(
+      <NativeSelect aria-label="Role" disabled>
+        <option value="admin">Admin</option>
+      </NativeSelect>,
+    );
+
+    const select = screen.getByRole('combobox', { name: 'Role' }) as HTMLSelectElement;
+    expect(select.disabled).toBe(true);
+    expect(select.classList.contains('disabled:cursor-not-allowed')).toBe(true);
+    expect(select.classList.contains('disabled:opacity-50')).toBe(true);
+  });
 });
