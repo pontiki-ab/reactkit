@@ -1,11 +1,11 @@
 {
   "name": "@yama6a/reactkit",
   "version": "0.0.0",
-  "description": "Shared React code for the yama6a frontends",
+  "description": "Shared React code for the pontiki frontends",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/yama6a/reactkit.git"
+    "url": "git+https://github.com/pontiki-ab/reactkit.git"
   },
   "type": "module",
   "sideEffects": [
