@@ -1,6 +1,6 @@
 # reactkit
 
-React code that the yama6a frontends share. Today it holds the ESLint, Prettier and TypeScript configs, the Tailwind theme, the text tables, the shadcn primitives, the house components, the formatting functions, the shared hooks, the API clients, the Google sign-in, the app shell and the email inbox of a single-page app, the Markdown renderers, the parts and the page frame of a public Next.js site, and the test and mock helpers.
+React code that the pontiki frontends share. Today it holds the ESLint, Prettier and TypeScript configs, the Tailwind theme, the text tables, the shadcn primitives, the house components, the formatting functions, the shared hooks, the API clients, the Google sign-in, the app shell and the email inbox of a single-page app, the Markdown renderers, the parts and the page frame of a public Next.js site, and the test and mock helpers.
 
 ## Install
 
