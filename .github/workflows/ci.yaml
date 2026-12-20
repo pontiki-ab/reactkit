@@ -1,6 +1,6 @@
 name: ci
 
-# Branch protection on main requires these jobs. yama6a/gha scripts/repo-settings.sh sets it.
+# Branch protection on main requires these jobs. pontiki-ab/gha scripts/repo-settings.sh sets it.
 on:
   pull_request:
     branches: [main]
@@ -20,7 +20,7 @@ jobs:
     name: release label
     runs-on: ubuntu-26.04-arm
     steps:
-      - uses: yama6a/gha/.github/actions/release-label@v2
+      - uses: pontiki-ab/gha/.github/actions/release-label@v2
 
   node:
-    uses: yama6a/gha/.github/workflows/node-ci.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/node-ci.yaml@v2

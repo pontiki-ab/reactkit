@@ -18,4 +18,4 @@ permissions:
 
 jobs:
   release:
-    uses: yama6a/gha/.github/workflows/npm-release.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/npm-release.yaml@v2
