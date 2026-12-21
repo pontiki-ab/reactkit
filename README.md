@@ -14,7 +14,7 @@ npm install @yama6a/reactkit
 | Import                                       | What it holds                                                                                                                |
 | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | `@yama6a/reactkit/config/eslint`             | `base` for a Vite app, `next()` for a Next.js app, `featureBoundaries` for the import rules between feature folders          |
-| `@yama6a/reactkit/config/prettier`           | the Prettier config of every yama6a frontend                                                                                 |
+| `@yama6a/reactkit/config/prettier`           | the Prettier config of every pontiki-ab frontend                                                                             |
 | `@yama6a/reactkit/config/tsconfig/vite.json` | the compiler options of a Vite app                                                                                           |
 | `@yama6a/reactkit/config/tsconfig/next.json` | the compiler options of a Next.js app                                                                                        |
 | `@yama6a/reactkit/theme.css`                 | the Tailwind theme: token mapping, status tones, hover tokens, `.dark` variant, base layer                                   |
@@ -1037,7 +1037,7 @@ A breaking change ships like this:
 - Prepare one PR per app before the major merges. Each app then moves as soon as the version is on npm. This search lists the apps:
 
   ```bash
-  gh search code --owner yama6a '"@yama6a/reactkit"' --filename package.json
+  gh search code --owner pontiki-ab '"@yama6a/reactkit"' --filename package.json
   ```
 
 - Close any reactkit major PR that Renovate opens in an app, and merge the prepared PR instead.

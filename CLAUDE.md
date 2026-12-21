@@ -1,6 +1,6 @@
 # reactkit
 
-React code that the yama6a frontends share, published as the public npm package `@yama6a/reactkit`. TypeScript 6, built with `tsc` to ESM in `dist/`. Read [README.md](README.md) first. It holds the rules a caller of each module must know, and the release policy.
+React code that the pontiki-ab frontends share, published as the public npm package `@yama6a/reactkit`. TypeScript 6, built with `tsc` to ESM in `dist/`. Read [README.md](README.md) first. It holds the rules a caller of each module must know, and the release policy.
 
 ## Layout
 
