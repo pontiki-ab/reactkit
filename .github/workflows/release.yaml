@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   release:
-    uses: pontiki-ab/gha/.github/workflows/npm-release.yaml@d59508917d76902d0c5070d67d70511749bb2b8c # v2.12.0
+    uses: pontiki-ab/gha/.github/workflows/npm-release.yaml@1aeee0bb3091da152a7b1701dbeb58cd8b553ced # v2.13.0
     with:
       app-client-id: ${{ vars.DEPLOY_APP_CLIENT_ID }}
     secrets:
